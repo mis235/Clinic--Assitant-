@@ -148,15 +148,15 @@ async function initEngine(){
   setEngineBadge();
 }
 /* Streaming: text arrives word by word, Priya starts speaking after the first sentence. */
-let working=null; try{ working=JSON.parse(localStorage.getItem("priya-route")||"null"); }catch(_){}
+let working=null; try{ working=JSON.parse(localStorage.getItem("priya-route2")||"null"); }catch(_){}
 const ROUTES=[
   {base:"https://generativelanguage.googleapis.com/v1beta/models/", m:"gemini-2.5-flash", think:true},
   {base:"https://generativelanguage.googleapis.com/v1beta/models/", m:"gemini-flash-latest", think:true},
   {base:"https://generativelanguage.googleapis.com/v1beta/models/", m:"gemini-2.5-flash-lite", think:true},
-  {base:"https://aiplatform.googleapis.com/v1/publishers/google/models/", m:"gemini-2.5-flash", think:true},
-  {base:"https://aiplatform.googleapis.com/v1/publishers/google/models/", m:"gemini-2.5-flash-lite", think:true}
+  {openai:true, m:"gemini-2.5-flash"}
 ];
 async function streamOnce(route, key, signal, onText){
+  if(route.openai) return streamOpenAI(route, key, signal, onText);
   const contents=turns.map(t=>({role:t.role==="assistant"?"model":"user", parts:[{text:t.content}]}));
   const gen={temperature:0.5,maxOutputTokens:300}; if(route.think) gen.thinkingConfig={thinkingBudget:0};
   const r=await fetch(`${route.base}${route.m}:streamGenerateContent?alt=sse`,{method:"POST",signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},
@@ -168,17 +168,29 @@ async function streamOnce(route, key, signal, onText){
       if(!line.startsWith("data:")) continue; try{ const j=JSON.parse(line.slice(5)); const d=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join(""); if(d){ text+=d; onText(text); } }catch(_){} } }
   return text.trim();
 }
+async function streamOpenAI(route, key, signal, onText){
+  const messages=[{role:"system",content:buildRules()},...turns.map(t=>({role:t.role==="assistant"?"assistant":"user",content:t.content}))];
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",{method:"POST",signal,
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+    body:JSON.stringify({model:route.m,messages,stream:true,max_tokens:300,temperature:0.5,reasoning_effort:"none"})});
+  if(!r.ok){ const e=new Error(await r.text()); e.status=r.status; throw e; }
+  const rd=r.body.getReader(), dec=new TextDecoder(); let buf="", text="";
+  for(;;){ const {done,value}=await rd.read(); if(done) break; buf+=dec.decode(value,{stream:true});
+    let i; while((i=buf.indexOf("\n"))>=0){ const line=buf.slice(0,i).trim(); buf=buf.slice(i+1);
+      if(!line.startsWith("data:")||line.includes("[DONE]")) continue; try{ const d=JSON.parse(line.slice(5)).choices?.[0]?.delta?.content||""; if(d){ text+=d; onText(text); } }catch(_){} } }
+  return text.trim();
+}
 async function askGemini(signal,onText){
   const key=getKey();
   const order = working ? [ROUTES.find(r=>r.base===working.base&&r.m===working.m)||ROUTES[0], ...ROUTES] : ROUTES;
   let last=null;
   for(const route of order){
-    try{ const t=await streamOnce(route,key,signal,onText); working={base:route.base,m:route.m}; try{localStorage.setItem("priya-route",JSON.stringify(working));}catch(_){} return t; }
-    catch(e){ if(e.name==="AbortError") throw e; last=e;
+    try{ const t=await streamOnce(route,key,signal,onText); working={base:route.base,m:route.m}; try{localStorage.setItem("priya-route2",JSON.stringify(working));}catch(_){} return t; }
+    catch(e){ if(e.name==="AbortError") throw e; if(!last || (last.status===404 && e.status!==404)) last=e;
       if(e.status===400 && /thinking/i.test(e.message||"") && route.think){ try{ const t=await streamOnce({...route,think:false},key,signal,onText); working={base:route.base,m:route.m}; return t; }catch(e2){ last=e2; } }
       if(e.status===429) throw e; }
   }
-  if(last){ last.message=(last.message||"")+" [tried: "+order.map(r=>r.base.includes("aiplatform")?"vertex/"+r.m:"studio/"+r.m).join(", ")+"]"; }
+  if(last){ last.message=(last.message||"")+" [tried: "+order.map(r=>(r.openai?"openai/":"studio/")+r.m).join(", ")+"]"; }
   throw last;
 }
 async function askClaude(signal,onText){
@@ -243,7 +255,10 @@ async function handle(text){
     if(e && (e.name==="AbortError"||e.code==="cancelled")) return;
     turns.pop(); if(bub) bub.remove();
     const st=e&&e.status, code=e&&e.code;
-    if(st===400||st===401||st===403) sys("The AI key isn't working. Tap 'AI key' and paste a fresh key from aistudio.google.com/apikey.",true);
+    const msg=String((e&&e.message)||"");
+    if(/API_KEY_INVALID|API key not valid|API_KEY_.*(DELETED|EXPIRED)|expired|deleted/i.test(msg)) sys("This AI key has been deleted or is wrong. Make a new key at aistudio.google.com/apikey, then tap 'AI key' and paste it.",true);
+    else if(/billing|FAILED_PRECONDITION|location is not supported|User location/i.test(msg)) sys("Google won't run the free AI for this key's project. In AI Studio, create the key in a new project (Create API key, then Create project) and paste that one.",true);
+    else if(st===400||st===401||st===403) sys("The AI key isn't working. Tap 'AI key' and paste a fresh key from aistudio.google.com/apikey.",true);
     else if(st===429||code==="rate_limited") sys("The free AI is busy (too many questions in a minute). Please wait a few seconds and try again.",true);
     else if(code==="not_granted") sys("Claude access was not allowed. Reload and allow it to test.",true);
     else sys("Couldn't reach the AI. Check the internet and try again.",true);
