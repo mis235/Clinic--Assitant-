@@ -52,14 +52,23 @@ form button,.btn{border:0;background:var(--accent);color:#fff;border-radius:999p
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .foot{font-size:12px;color:var(--muted);text-align:center}
 [hidden]{display:none!important}
+html.embed .wrap{min-height:0;padding:10px 14px 18px;gap:12px}
+html.embed header{display:none}
+html.embed .orb{width:116px;height:116px}
+html.embed .stage{padding:6px 0 0}
+.soon{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.soon .t{font:400 19px Marcellus,serif;margin-bottom:4px}
+.soon button{margin-top:10px}
+.linkish{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:12px;cursor:pointer}
 </style>
+<script>if(/[?&]embed=1/.test(location.search)) document.documentElement.classList.add("embed");</script>
 
 </head>
 <body>
 <div class="wrap">
   <header>
     <img id="logo" alt="Dr. Nishita's Clinic logo">
-    <div><h1>Talk to Priya</h1><small>Dr. Nishita's Clinic · AI assistant (test)</small></div>
+    <div><h1>Talk to Priya</h1><small>Dr. Nishita's Clinic · AI assistant</small></div>
     <span class="badge" id="engine">…</span>
   </header>
 
@@ -68,6 +77,12 @@ form button,.btn{border:0;background:var(--accent);color:#fff;border-radius:999p
     <button data-l="te-IN" aria-pressed="true">తెలుగు</button>
     <button data-l="hi-IN" aria-pressed="false">हिन्दी</button>
     <button data-l="en-IN" aria-pressed="false">English</button>
+  </div>
+
+  <div class="soon" id="soon" hidden>
+    <div class="t">Priya's AI voice is being set up</div>
+    For now, please use the <b>Ask</b> tab for instant answers, or call / WhatsApp <b>+91 93812 19187</b>.
+    <div><button class="linkish" id="staffKey" type="button">Clinic staff: connect the AI</button></div>
   </div>
 
   <div class="setup" id="setup" hidden>
@@ -136,6 +151,7 @@ function buildRules(){
 
 /* ---------- AI engines: Claude (inside claude.ai) or free Gemini (on the website) ---------- */
 let sampleFn=null, engine="none";
+const EMBED=/[?&]embed=1/.test(location.search);
 function getKey(){ try{ return localStorage.getItem("priya-gemini-key")||""; }catch(_){ return ""; } }
 function setEngineBadge(){ $("engine").textContent = engine==="claude"?"AI: Claude": engine==="gemini"?"AI: Gemini (free)":"AI not connected"; $("keyBtn").hidden = engine==="claude"; }
 async function initEngine(){
@@ -144,7 +160,7 @@ async function initEngine(){
   }
   if(sampleFn) engine="claude";
   else if(getKey()) engine="gemini";
-  else { engine="none"; $("setup").hidden=false; }
+  else { engine="none"; if(EMBED) $("soon").hidden=false; else $("setup").hidden=false; }
   setEngineBadge();
 }
 /* Streaming: text arrives word by word, Priya starts speaking after the first sentence. */
@@ -218,7 +234,8 @@ function stopVoice(){ sayQ=[]; saying=false; sayDone=null; if(synth) synth.cance
 
 /* ---------- voice in ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const inFrame = window.top!==window.self;
+let inFrame = window.top!==window.self;
+try{ if(inFrame && window.top.location.host===location.host) inFrame=false; }catch(_){ }
 let rec=null, live=false, busy=null, silent=0;
 function setState(s,txt){ orb.className="orb"+(s?" "+s:""); stateEl.textContent=txt; }
 function sys(t,err){ const d=document.createElement("div"); d.className="msg sys"+(err?" err":""); d.textContent=t; log.appendChild(d); d.scrollIntoView({block:"end",behavior:"smooth"}); }
@@ -233,12 +250,13 @@ function listen(){
     rec.start(); setState("listen","Listening… speak now");
   }catch(_){ live=false; idle(); }
 }
+window.priyaStop=()=>{ try{ live=false; interrupt(); idle(); }catch(_){ } };
 function idle(){ setState("", "Tap the circle and start talking"); }
 function interrupt(){ stopVoice(); if(busy){ busy.abort(); busy=null; } if(rec){ try{rec.onend=null; rec.abort();}catch(_){} rec=null; } }
 
 /* ---------- one turn ---------- */
 async function handle(text){
-  if(engine==="none"){ $("setup").hidden=false; sys("Connect the free AI first (box above).",true); live=false; idle(); return; }
+  if(engine==="none"){ if(EMBED){ $("soon").hidden=false; } else { $("setup").hidden=false; sys("Connect the free AI first (box above).",true); } live=false; idle(); return; }
   bubble("me",text); turns.push({role:"user",content:text});
   if(turns.length>24) turns=turns.slice(-24);
   setState("think","Priya is thinking…");
@@ -288,7 +306,8 @@ $("q").addEventListener("input",()=>{ if(orb.classList.contains("talk")) stopVoi
 $("newChat").onclick=()=>{ interrupt(); live=false; turns=[]; log.innerHTML=""; idle(); greet(); };
 $("keyBtn").onclick=()=>{ $("setup").hidden=false; $("keyIn").value=getKey(); $("keyIn").focus(); };
 $("keyCancel").onclick=()=>{ $("setup").hidden=true; };
-$("keySave").onclick=()=>{ const k=$("keyIn").value.trim(); if(!k) return; working=null; try{ localStorage.removeItem("priya-route"); localStorage.setItem("priya-gemini-key",k); }catch(_){ sys("This browser can't save the key.",true); return; } engine= sampleFn?"claude":"gemini"; setEngineBadge(); $("setup").hidden=true; sys("AI connected. Tap the circle and say hello!"); };
+$("staffKey").onclick=()=>{ $("soon").hidden=true; $("setup").hidden=false; $("keyIn").focus(); };
+$("keySave").onclick=()=>{ const k=$("keyIn").value.trim(); if(!k) return; $("soon").hidden=true; working=null; try{ localStorage.removeItem("priya-route"); localStorage.setItem("priya-gemini-key",k); }catch(_){ sys("This browser can't save the key.",true); return; } engine= sampleFn?"claude":"gemini"; setEngineBadge(); $("setup").hidden=true; sys("AI connected. Tap the circle and say hello!"); };
 
 function greet(){ const g={ "te-IN":"నమస్తే! డాక్టర్ నిషిత క్లినిక్‌కి వెల్కమ్. నేను ప్రియ. మీకు ఏ హెల్ప్ కావాలి?","hi-IN":"नमस्ते! डॉ. निशिता क्लिनिक में आपका स्वागत है। मैं प्रिया हूँ। बताइए, मैं क्या मदद करूं?","en-IN":"Hello! Welcome to Dr. Nishita's Clinic. I'm Priya, the clinic assistant. How can I help you today?"}[lang];
   bubble("ai",g); turns=[{role:"user",content:"(The patient opened the assistant.)"},{role:"assistant",content:g}]; }
