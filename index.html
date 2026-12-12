@@ -52,6 +52,7 @@ nav.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accen
 
 /* voice bar */
 #view-ai{margin:10px -4px 0}
+nav.tabs .booknav{background:transparent;color:var(--accent)}
 #priyaFrame{display:block;width:100%;height:calc(100dvh - 130px);min-height:560px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
 body.ai-on .vbar,body.ai-on .fab{display:none!important}
 @media (max-width:520px){nav.tabs button{padding:7px 11px}}
@@ -204,6 +205,7 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
       <button role="tab" id="tab-ask" aria-selected="true">Ask</button>
       <button role="tab" id="tab-lib" aria-selected="false">Treatments</button>
       <button role="tab" id="tab-ai" aria-selected="false">🎤 Priya</button>
+      <button type="button" id="bookNav" class="booknav">📅 Book</button>
       <button role="tab" id="tab-off" aria-selected="false" hidden>Offers</button>
     </nav>
   </header>
@@ -275,7 +277,7 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
     <span><b>Dr. Nishita's Clinic for Skin, Hair &amp; Aesthetics</b></span>
     <span>Road No. 7, 1st Floor, Sowbhagya Abode, beside Iran Embassy, Banjara Hills, Hyderabad 500034</span>
     <span>Call / WhatsApp <b>+91 93812 19187</b></span>
-    <span>Version 18 · 11 Dec 2026</span>
+    <span>Version 19 · 12 Dec 2026</span>
     <button type="button" id="staffBtn">Staff: QR codes &amp; voice</button>
   </footer>
   <button class="fab" id="fab" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ask a question</button>
@@ -2220,6 +2222,7 @@ function ask(text, spoken){
   let ans; try{ ans=localAnswer(text); }catch(err){ ans=A(lg=>G[lg].noproc,{tc:["g-noproc"]}); }
   if(ans && ans.unsure && aiKey() && /^https?:$/.test(location.protocol)) return aiAnswer(text, spoken, ans);
   reply(ans, spoken);
+  if(/\b(book|booking|appointment)\b|అపాయింట్|బుక్|अपॉइंट|बुक/i.test(text)){ const b=document.createElement("button"); b.type="button"; b.className="replay"; b.textContent="📅 Request an appointment"; b.onclick=openBooking; const last=log.lastElementChild; (last||log).appendChild(b); }
 }
 document.getElementById("askF").addEventListener("submit",e=>{ e.preventDefault(); const m=document.getElementById("msg"); const v=m.value; m.value=""; ask(v); m.blur(); });
 const chipsEl=document.getElementById("chips");
@@ -2343,10 +2346,17 @@ const fab=document.getElementById("fab");
 fab.onclick=()=>{ showTab("ask"); const m=document.getElementById("msg"); m.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>m.focus(),350); };
 try{ new IntersectionObserver(es=>{ fab.hidden=es.some(e=>e.isIntersecting); }).observe(document.getElementById("askF")); }catch(_){}
 document.getElementById("staffBtn").onclick=()=>{ showTab("qr"); window.scrollTo({top:0,behavior:"smooth"}); };
+/* Priya (in the 🎤 tab) uses these to show slides and open the booking form */
+window.clinicAPI={
+  best(text){ const tn=norm(text||""); if(!tn) return null; let best=null,bs=0; for(const p of P){ const s=procScore(p,tn); if(s>bs){bs=s;best=p;} } return bs>=12 ? {id:best.id,n:best.n} : null; },
+  open(id){ openProc(id,true); window.scrollTo({top:0,behavior:"smooth"}); }
+};
+function openBooking(){ showTab("ai"); const pf=document.getElementById("priyaFrame"); const go=()=>{ try{ pf.contentWindow.openBook(""); }catch(_){ } }; if(pf.contentWindow && pf.contentWindow.openBook) go(); else pf.addEventListener("load",go,{once:true}); }
+document.getElementById("bookNav").onclick=openBooking;
 function fromHash(){
   const [id,lg]=(location.hash||"").slice(1).split(".");
   if(lg && G[lg]) setVoiceLang(lg);
-  if(BYID[id]) openProc(id,true); else if(id==="qr"||id==="staff") showTab("qr"); else if(id==="priya"||id==="ai") showTab("ai"); else if(id==="offers"&&OFFERS.length) showTab("off");
+  if(BYID[id]) openProc(id,true); else if(id==="qr"||id==="staff") showTab("qr"); else if(id==="priya"||id==="ai") showTab("ai"); else if(id==="book") openBooking(); else if(id==="offers"&&OFFERS.length) showTab("off");
 }
 document.getElementById("logo").src=LOGO;
 let startV="en"; try{ startV=localStorage.getItem("vlang")||""; }catch(_){}

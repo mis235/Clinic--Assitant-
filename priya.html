@@ -41,9 +41,9 @@ header small{color:var(--muted)}
 .ai{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
 .sys{align-self:center;color:var(--muted);font-size:14px;text-align:center;max-width:56ch}
 .err{color:var(--warn)}
-form{display:flex;gap:8px}
-form input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:12px 16px;font:inherit}
-form button,.btn{border:0;background:var(--accent);color:#fff;border-radius:999px;padding:0 18px;font:inherit;font-weight:700;cursor:pointer;min-height:46px}
+#f{display:flex;gap:8px}
+#f input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:12px 16px;font:inherit}
+#f button,.btn{border:0;background:var(--accent);color:#fff;border-radius:999px;padding:0 18px;font:inherit;font-weight:700;cursor:pointer;min-height:46px}
 .btn.ghost{background:var(--soft);color:var(--ink)}
 .setup{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 .setup h2{font:400 19px Marcellus,serif;margin:0 0 6px}
@@ -52,6 +52,15 @@ form button,.btn{border:0;background:var(--accent);color:#fff;border-radius:999p
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .foot{font-size:12px;color:var(--muted);text-align:center}
 [hidden]{display:none!important}
+.chip{align-self:flex-start;border:1px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
+.chip.center{align-self:center}
+.book{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.book h2{font:400 19px Marcellus,serif;margin:0}
+.book input,.book select{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;background:var(--paper);color:var(--ink);min-width:0}
+.book .two{display:flex;gap:8px}.book .two>*{flex:1}
+.book label{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.book label input{width:20px;height:20px;flex:none;margin-top:2px;padding:0;accent-color:var(--accent)}
+.book .msgline{font-size:13px;color:var(--muted);min-height:1.2em}
 html.embed .wrap{min-height:0;padding:10px 14px 18px;gap:12px}
 html.embed header{display:none}
 html.embed .orb{width:116px;height:116px}
@@ -81,7 +90,7 @@ html.embed .stage{padding:6px 0 0}
 
   <div class="soon" id="soon" hidden>
     <div class="t">Priya's AI voice is being set up</div>
-    For now, please use the <b>Ask</b> tab for instant answers, or call / WhatsApp <b>+91 93812 19187</b>.
+    For now, please use the <b>Ask</b> tab for instant answers, request an appointment below, or call / WhatsApp <b>+91 93812 19187</b>.
     <div><button class="linkish" id="staffKey" type="button">Clinic staff: connect the AI</button></div>
   </div>
 
@@ -107,6 +116,18 @@ html.embed .stage{padding:6px 0 0}
   </div>
 
   <div class="log" id="log" aria-live="polite"></div>
+
+  <form class="book" id="book" hidden>
+    <h2>Request an appointment</h2>
+    <input id="bName" placeholder="Your name" autocomplete="name" required>
+    <input id="bPhone" placeholder="Mobile number" inputmode="tel" autocomplete="tel" required>
+    <input id="bTreat" placeholder="Treatment or concern (optional)">
+    <div class="two"><input id="bDate" type="date" aria-label="Preferred date"><select id="bTime" aria-label="Preferred time"><option value="">Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
+    <label><input id="bOk" type="checkbox"> I agree that the clinic can call or WhatsApp me about this request.</label>
+    <div class="row"><button class="btn" id="bSend" style="flex:2">Send on WhatsApp</button><button class="btn ghost" id="bClose" type="button" style="flex:1">Close</button></div>
+    <div class="msgline" id="bMsg">This opens WhatsApp with your request ready to send to the clinic. The team will confirm the time.</div>
+  </form>
+  <button class="chip center" id="bookBtn" type="button">📅 Request an appointment</button>
 
   <form id="f"><input id="q" placeholder="Or type here…" autocomplete="off" enterkeyhint="send"><button>Send</button></form>
   <div class="row" style="justify-content:center"><button class="btn ghost" id="newChat" type="button">New conversation</button><button class="btn ghost" id="keyBtn" type="button" hidden>AI key</button></div>
@@ -250,6 +271,16 @@ function listen(){
     rec.start(); setState("listen","Listening… speak now");
   }catch(_){ live=false; idle(); }
 }
+/* ---------- slides button and appointment request ---------- */
+const BOOK_RX=/\b(book|booking|appointment|slot|visit)\b|అపాయింట్|బుక్|अपॉइंट|बुक/i;
+function clinic(){ try{ return window.parent!==window && window.parent.clinicAPI ? window.parent.clinicAPI : null; }catch(_){ return null; } }
+function afterReply(q, r){
+  const api=clinic(); const hit=api ? (api.best(q) || api.best(r)) : null;
+  if(hit){ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent="📑 See "+hit.n+" slides"; b.onclick=()=>{ interrupt(); live=false; idle(); api.open(hit.id); }; log.appendChild(b); }
+  if(BOOK_RX.test(q)) openBook(hit ? hit.n : "");
+}
+function openBook(treat){ $("book").hidden=false; $("bookBtn").hidden=true; if(treat && !$("bTreat").value) $("bTreat").value=treat; $("book").scrollIntoView({behavior:"smooth",block:"center"}); }
+window.openBook=openBook;
 window.priyaStop=()=>{ try{ live=false; interrupt(); idle(); }catch(_){ } };
 function idle(){ setState("", "Tap the circle and start talking"); }
 function interrupt(){ stopVoice(); if(busy){ busy.abort(); busy=null; } if(rec){ try{rec.onend=null; rec.abort();}catch(_){} rec=null; } }
@@ -289,6 +320,7 @@ async function handle(text){
   if(bub) bub.textContent=reply;
   say(reply.slice(spokenUpTo));
   turns.push({role:"assistant",content:reply});
+  afterReply(text, reply);
   setState("talk","Priya is speaking… tap to interrupt");
   await sayFinished();
   if(ctl.signal.aborted) return;
@@ -305,6 +337,18 @@ $("f").onsubmit=e=>{ e.preventDefault(); const v=$("q").value.trim(); if(!v) ret
 $("q").addEventListener("input",()=>{ if(orb.classList.contains("talk")) stopVoice(); });
 $("newChat").onclick=()=>{ interrupt(); live=false; turns=[]; log.innerHTML=""; idle(); greet(); };
 $("keyBtn").onclick=()=>{ $("setup").hidden=false; $("keyIn").value=getKey(); $("keyIn").focus(); };
+$("bookBtn").onclick=()=>openBook("");
+$("bClose").onclick=()=>{ $("book").hidden=true; $("bookBtn").hidden=false; };
+$("book").onsubmit=e=>{
+  e.preventDefault(); const m=$("bMsg");
+  const name=$("bName").value.trim(), digits=$("bPhone").value.replace(/\D/g,"").slice(-10);
+  if(name.length<2 || !/^[6-9]\d{9}$/.test(digits)){ m.textContent="Please enter your name and a 10-digit mobile number."; return; }
+  if(!$("bOk").checked){ m.textContent="Please tick the box so the clinic can contact you."; return; }
+  const when=[$("bDate").value, $("bTime").value].filter(Boolean).join(", ") || "any day, any time";
+  const msg="Hello Dr. Nishita's Clinic, I'd like to request an appointment.\nName: "+name+"\nMobile: +91 "+digits+"\nTreatment: "+($("bTreat").value.trim()||"Consultation")+"\nPreferred: "+when;
+  window.open("https://wa.me/919381219187?text="+encodeURIComponent(msg),"_blank");
+  m.textContent="WhatsApp is opening with your request. Please tap Send there. The team will confirm the time.";
+};
 $("keyCancel").onclick=()=>{ $("setup").hidden=true; };
 $("staffKey").onclick=()=>{ $("soon").hidden=true; $("setup").hidden=false; $("keyIn").focus(); };
 $("keySave").onclick=()=>{ const k=$("keyIn").value.trim(); if(!k) return; $("soon").hidden=true; working=null; try{ localStorage.removeItem("priya-route"); localStorage.setItem("priya-gemini-key",k); }catch(_){ sys("This browser can't save the key.",true); return; } engine= sampleFn?"claude":"gemini"; setEngineBadge(); $("setup").hidden=true; sys("AI connected. Tap the circle and say hello!"); };
