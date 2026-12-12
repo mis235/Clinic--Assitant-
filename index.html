@@ -82,7 +82,15 @@ dialog#bookDlg::backdrop{background:rgba(42,28,46,.45);backdrop-filter:blur(2px)
 .bk-sum dt{color:var(--muted)}.bk-sum dd{margin:0;font-weight:600}
 .bk-note{margin:0;text-align:center;font-size:12.5px;color:var(--muted)}
 @media (max-width:520px){dialog#bookDlg{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92dvh}#bkForm{padding:18px 16px calc(16px + env(safe-area-inset-bottom))}.bk-two{grid-template-columns:1fr}}
-nav.tabs .booknav{background:transparent;color:var(--accent)}
+nav.tabs .booknav{background:var(--ink);color:#fff;margin-left:4px}
+nav.tabs .booknav:hover{background:var(--accent)}
+nav.tabs button{display:inline-flex;align-items:center;gap:6px}
+.ic{flex:none;vertical-align:-2px;margin-right:6px}
+nav.tabs .ic,.seg .ic{margin-right:0}
+nav.tabs .short{display:none}
+nav.tabs button{white-space:nowrap}
+.seg.mode button{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:560px){nav.tabs .long{display:none}nav.tabs .short{display:inline}nav.tabs .ic{display:none}nav.tabs .booknav .ic{display:inline}}
 #priyaFrame{display:block;width:100%;height:calc(100dvh - 130px);min-height:560px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
 body.ai-on .vbar,body.ai-on .fab{display:none!important}
 @media (max-width:520px){nav.tabs button{padding:7px 11px}}
@@ -234,22 +242,22 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
     <nav class="tabs" role="tablist">
       <button role="tab" id="tab-ask" aria-selected="true">Ask</button>
       <button role="tab" id="tab-lib" aria-selected="false">Treatments</button>
-      <button role="tab" id="tab-ai" aria-selected="false">🎤 Priya</button>
-      <button type="button" id="bookNav" class="booknav">📅 Book</button>
+      <button role="tab" id="tab-ai" aria-selected="false"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="long">AI Assistant</span><span class="short">Priya</span></button>
+      <button type="button" id="bookNav" class="booknav"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span class="long">Book Appointment</span><span class="short">Book</span></button>
       <button role="tab" id="tab-off" aria-selected="false" hidden>Offers</button>
     </nav>
   </header>
 
   <div class="vbar">
-    <span class="lbl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Voice language</span>
+    <span class="lbl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Spoken language</span>
     <div class="seg" role="group" aria-label="Voice language">
       <button data-vl="en" aria-pressed="true">English</button>
       <button data-vl="hi" aria-pressed="false">हिन्दी</button>
       <button data-vl="te" aria-pressed="false">తెలుగు</button>
     </div>
     <div class="seg mode" role="group" aria-label="Answer by" id="modeSeg">
-      <button data-mode="voice" aria-pressed="true">🔊 Voice + text</button>
-      <button data-mode="text" aria-pressed="false">💬 Text only</button>
+      <button data-mode="voice" aria-pressed="true"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Voice &amp; text</button>
+      <button data-mode="text" aria-pressed="false"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Text only</button>
     </div>
     <button class="vtoggle" id="voiceT" hidden aria-pressed="true">Sound on</button>
     <div class="vnote" id="vnote" hidden></div>
@@ -269,8 +277,8 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
       <div class="chat" aria-label="Clinic assistant">
         <div class="chat-head">
           <div class="orb" id="orb" aria-hidden="true"></div>
-          <div><b>Clinic Assistant</b><small id="status">Ask anything about your treatment</small></div>
-          <button type="button" id="stopBtn" class="stopbtn" hidden aria-label="Stop speaking">■ Stop</button>
+          <div><b>Patient Assistant</b><small id="status">Treatments, care and appointments</small></div>
+          <button type="button" id="stopBtn" class="stopbtn" hidden aria-label="Stop speaking">Stop</button>
         </div>
         <div class="log" id="log" aria-live="polite"></div>
         <div class="chips" id="chips"></div>
@@ -281,7 +289,7 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
           <button class="icon send" title="Send" aria-label="Send">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </form>
-        <div class="note">General information from the clinic. Dr. Nishita will confirm what is right for you at your consultation.</div>
+        <div class="note">For general information only. Dr. Nishita will recommend the right treatment for you at your consultation.</div>
       </div>
     </div>
   </section>
@@ -307,8 +315,8 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
     <span><b>Dr. Nishita's Clinic for Skin, Hair &amp; Aesthetics</b></span>
     <span>Road No. 7, 1st Floor, Sowbhagya Abode, beside Iran Embassy, Banjara Hills, Hyderabad 500034</span>
     <span>Call / WhatsApp <b>+91 93812 19187</b></span>
-    <span>Version 20 · 12 Dec 2026</span>
-    <button type="button" id="staffBtn">Staff: QR codes &amp; voice</button>
+    <span>Version 21 · 12 Dec 2026</span>
+    <button type="button" id="staffBtn">Staff tools</button>
   </footer>
   <button class="fab" id="fab" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ask a question</button>
   <div class="lightbox" id="lb" hidden><img id="lbImg" alt=""><div class="lbar"><button type="button" id="lbPrev">‹ Prev</button><span id="lbCount"></span><button type="button" id="lbNext">Next ›</button><button type="button" id="lbClose">Close</button></div></div>
@@ -321,7 +329,7 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
       <button type="button" class="bk-x" id="bkX" aria-label="Close">×</button>
     </div>
     <div id="bkStep1">
-      <p class="bk-sub">Share a few details. Our front desk will call or WhatsApp you to confirm a time.</p>
+      <p class="bk-sub">Please share your details. Our patient coordinator will contact you by phone or WhatsApp to confirm your appointment.</p>
       <label class="bk-f"><span>Full name</span><input id="bkName" autocomplete="name" placeholder="e.g. Priya Sharma"></label>
       <label class="bk-f"><span>Mobile number</span><div class="bk-ph"><b>+91</b><input id="bkPhone" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98480 12345"></div></label>
       <label class="bk-f"><span>Treatment or concern</span><input id="bkTreat" list="bkList" placeholder="e.g. HydraFacial, hair fall, consultation"><datalist id="bkList"></datalist></label>
@@ -334,11 +342,11 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
       <div class="bk-actions"><button type="button" class="bk-btn ghost" id="bkCancel">Cancel</button><button type="submit" class="bk-btn" id="bkNext">Continue</button></div>
     </div>
     <div id="bkStep2" hidden>
-      <div class="bk-done">✓</div>
-      <p class="bk-sub" style="text-align:center">Your request is ready. Send it to the clinic on WhatsApp, and our team will confirm your appointment.</p>
+      <div class="bk-done"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <p class="bk-sub" style="text-align:center">Your appointment request is ready. Send it to us on WhatsApp and our patient coordinator will confirm your slot.</p>
       <dl class="bk-sum" id="bkSum"></dl>
-      <div class="bk-actions col"><a class="bk-btn wa" id="bkWa" target="_blank" rel="noopener">Send on WhatsApp</a><a class="bk-btn ghost" href="tel:+919381219187">Or call +91 93812 19187</a><button type="button" class="bk-link" id="bkEdit">Edit details</button></div>
-      <p class="bk-note">This is a request, not a confirmed booking.</p>
+      <div class="bk-actions col"><a class="bk-btn wa" id="bkWa" target="_blank" rel="noopener">Send request via WhatsApp</a><a class="bk-btn ghost" href="tel:+919381219187">Or call +91 93812 19187</a><button type="button" class="bk-link" id="bkEdit">Edit details</button></div>
+      <p class="bk-note">Your appointment is confirmed only after our team contacts you.</p>
     </div>
   </form>
 </dialog>
@@ -1743,7 +1751,7 @@ const ADDR = {en:"Road No. 7, 1st Floor, Sowbhagya Abode, beside Iran Embassy, B
 const G = {
 en:{label:{what:"What it is",who:"Who it's for",how:"How it's done",time:"Time",sessions:"Sessions",pain:"Comfort",downtime:"Downtime",before:"Before your visit",after:"Aftercare",results:"Results",risks:"Side effects"},
  cats:{L:"Lasers & scar treatments",P:"Peels & pigmentation",F:"Medifacials",A:"Lifting & injectables",H:"Hair treatments",M:"Minor procedures"},
- hello:"Hello! I'm the assistant at Dr. Nishita's Clinic. Ask me anything about our treatments, prices, booking or the clinic, by typing or with the microphone, in English, Hindi or Telugu. How would you like your answers?",
+ hello:"Welcome to Dr. Nishita's Clinic for Skin, Hair & Aesthetics. I can help with our treatments, pricing, appointments and clinic visits, in English, Hindi or Telugu. Would you like spoken answers or text only?",
  viewing:p=>`You're viewing ${p}. Tap Listen for the full explanation, or ask me any doubt.`,
  cost:`The cost depends on the area, your skin or hair condition and the number of sessions, so the exact quote is given after your consultation. Please call or WhatsApp ${PHONE} for current prices.`,
  preg:n=>`Many skin and aesthetic treatments are postponed during pregnancy and breastfeeding. Please tell the doctor if you are pregnant, planning a pregnancy or breastfeeding, and she will advise what is safe for ${n}.`,
@@ -1951,7 +1959,7 @@ const overview = p => A(lg=>{ const parts=[nameIn(p,lg), au(p,"what",lg), au(p,"
 function renderProc(p){
   if(!p){
     procEl.innerHTML = `<div class="eyebrow">${spark}Welcome</div><h2>How can we help you today?</h2>
-      <p class="lead">Choose a concern or a treatment to hear how it works, what to expect and how to prepare. Then ask any doubt in your own words.</p>
+      <p class="lead">Select a concern or a treatment to learn how it works, what to expect and how to prepare. Our assistant can answer any further questions.</p>
       <div class="pills" style="margin-bottom:12px">${CONCERNS.slice(0,7).map(c=>`<button data-concern="${c.id}">${esc(c.en[0].toUpperCase()+c.en.slice(1))}</button>`).join("")}</div>
       <div class="eyebrow" style="margin-top:6px">${spark}Popular treatments</div>
       <div class="pills" style="margin-top:8px">${["hydrafacial","gfc","laser-hair-reduction","hifu","skin-boosters","laser-toning"].map(id=>`<button data-go="${id}">${esc(BYID[id].n)}</button>`).join("")}</div>`;
@@ -2280,7 +2288,7 @@ function ask(text, spoken){
   let ans; try{ ans=localAnswer(text); }catch(err){ ans=A(lg=>G[lg].noproc,{tc:["g-noproc"]}); }
   if(ans && ans.unsure && aiKey() && /^https?:$/.test(location.protocol)) return aiAnswer(text, spoken, ans);
   reply(ans, spoken);
-  if(/\b(book|booking|appointment)\b|అపాయింట్|బుక్|अपॉइंट|बुक/i.test(text)){ const b=document.createElement("button"); b.type="button"; b.className="replay"; b.textContent="📅 Request an appointment"; b.onclick=()=>openBooking(""); const last=log.lastElementChild; (last||log).appendChild(b); }
+  if(/\b(book|booking|appointment)\b|అపాయింట్|బుక్|अपॉइंट|बुक/i.test(text)){ const b=document.createElement("button"); b.type="button"; b.className="replay"; b.innerHTML='<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Request an appointment'; b.onclick=()=>openBooking(""); const last=log.lastElementChild; (last||log).appendChild(b); }
 }
 document.getElementById("askF").addEventListener("submit",e=>{ e.preventDefault(); const m=document.getElementById("msg"); const v=m.value; m.value=""; ask(v); m.blur(); });
 const chipsEl=document.getElementById("chips");
@@ -2322,7 +2330,7 @@ function listen(){
     rec.onresult=ev=>{ heard=true; const r=[...ev.results].map(x=>x[0].transcript).join(""); const m=document.getElementById("msg"); m.value=r; if(ev.results[ev.results.length-1].isFinal){ m.value=""; silentRuns=0; const q=r; rec.onend=null; try{ rec.stop(); }catch(_){} rec=null; setOrb(""); ask(q, true); } };
     rec.onerror=ev=>{ const e=ev.error||"unknown"; if(e==="aborted") return; if(e==="no-speech"){ if(silentRuns>=1){ stopTalk(); micProblem("no-speech"); } return; } stopTalk(); micProblem(inClaude && (e==="not-allowed"||e==="service-not-allowed") ? "blocked" : e); };
     rec.onend=()=>{ rec=null; setOrb(talkOn?"":""); if(!talkOn) return; if(!heard){ silentRuns++; if(silentRuns>=2){ stopTalk(); botSay("I'll stop listening now. Tap the microphone whenever you want to talk again."); return; } setTimeout(()=>{ if(talkOn && !rec) listen(); },300); } };
-    rec.start(); setOrb("listen"); statusEl.textContent="🎤 Listening… speak now (tap the mic to stop)"; document.getElementById("msg").placeholder="Listening… speak now";
+    rec.start(); setOrb("listen"); statusEl.textContent="Listening… please speak now (tap the mic to stop)"; document.getElementById("msg").placeholder="Listening… speak now";
   }catch(_){ rec=null; stopTalk(); micTip(); }
 }
 document.getElementById("stopBtn").addEventListener("click",()=>{ stopSpeak(); });
@@ -2456,7 +2464,7 @@ let startV="en"; try{ startV=localStorage.getItem("vlang")||""; }catch(_){}
 if(!G[startV]){ const nl=(navigator.language||"en").slice(0,2); startV=G[nl]?nl:"en"; }
 setVoiceLang(startV);
 renderProc(null); renderChips();
-(()=>{ const d=botSay(G.en.hello); const w=document.createElement("div"); w.className="choose"; w.innerHTML=`<button type="button" data-mode="voice">🔊 Answer by voice</button><button type="button" data-mode="text">💬 Text only</button>`; w.onclick=e=>{ const b=e.target.closest("[data-mode]"); if(!b) return; setMode(b.dataset.mode==="voice"); botSay(b.dataset.mode==="voice" ? "Okay, I'll answer by voice and text. Choose English, Hindi or Telugu above for the voice." : "Okay, I'll answer in text only. You can switch to voice anytime from the top."); w.remove(); }; d.appendChild(w); })();
+(()=>{ const d=botSay(G.en.hello); const w=document.createElement("div"); w.className="choose"; w.innerHTML=`<button type="button" data-mode="voice"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Spoken answers</button><button type="button" data-mode="text"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Text only</button>`; w.onclick=e=>{ const b=e.target.closest("[data-mode]"); if(!b) return; setMode(b.dataset.mode==="voice"); botSay(b.dataset.mode==="voice" ? "Certainly. I will reply with voice and text. You can choose English, Hindi or Telugu for the voice at the top." : "Certainly. I will reply in text only. You can switch to voice at any time from the top."); w.remove(); }; d.appendChild(w); })();
 fromHash(); window.addEventListener("hashchange",fromHash);
 </script>
 

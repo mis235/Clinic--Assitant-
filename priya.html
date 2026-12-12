@@ -52,6 +52,7 @@ html.embed .app{max-width:none}
 .chip{border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;text-decoration:none}
 .chip:hover{border-color:var(--accent)}
 .chip.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip .ic{vertical-align:-2px;margin-right:6px}
 .typing{display:inline-flex;gap:4px;padding:14px 16px}
 .typing i{width:7px;height:7px;border-radius:50%;background:var(--lilac);animation:blink 1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
@@ -91,7 +92,7 @@ html.embed .app{max-width:none}
 <div class="app">
   <header class="bar">
     <div class="av"><img id="logo" alt=""><span class="dot" id="dot"></span></div>
-    <div class="who"><b>Priya</b><small id="state">Clinic assistant · Online</small></div>
+    <div class="who"><b>Priya</b><small id="state">AI Patient Assistant · Online</small></div>
     <div class="seg" role="group" aria-label="Language you will speak">
       <button data-l="te-IN" aria-pressed="true">తెలుగు</button><button data-l="hi-IN" aria-pressed="false">हिन्दी</button><button data-l="en-IN" aria-pressed="false">EN</button>
     </div>
@@ -119,12 +120,12 @@ html.embed .app{max-width:none}
   <div class="log" id="log" aria-live="polite"><div class="day">Today</div></div>
 
   <div class="quick" id="quick">
-    <button class="chip solid" type="button" data-book>📅 Book appointment</button>
-    <button class="chip" type="button" data-q="What services do you have?">Services</button>
-    <button class="chip" type="button" data-q="What can I do for hair fall?">Hair fall</button>
-    <button class="chip" type="button" data-q="How can I treat pigmentation?">Pigmentation</button>
+    <button class="chip solid" type="button" data-book><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Book an appointment</button>
+    <button class="chip" type="button" data-q="What services do you have?">Our services</button>
+    <button class="chip" type="button" data-q="What can I do for hair fall?">Hair fall treatment</button>
+    <button class="chip" type="button" data-q="How can I treat pigmentation?">Pigmentation care</button>
     <button class="chip" type="button" data-q="Tell me about HydraFacial">HydraFacial</button>
-    <button class="chip" type="button" data-q="Where is the clinic?">Location</button>
+    <button class="chip" type="button" data-q="Where is the clinic?">Clinic location</button>
   </div>
 
   <form id="f" class="composer">
@@ -132,7 +133,7 @@ html.embed .app{max-width:none}
     <input id="q" placeholder="Message Priya…" autocomplete="off" enterkeyhint="send" aria-label="Your message">
     <button class="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg></button>
   </form>
-  <p class="foot">General information only · Dr. Nishita confirms what's right for you · +91 93812 19187</p>
+  <p class="foot">For general information only. Dr. Nishita will recommend the right treatment at your consultation. · +91 93812 19187</p>
 </div>
 
 <script>
@@ -259,7 +260,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let inFrame = window.top!==window.self;
 try{ if(inFrame && window.top.location.host===location.host) inFrame=false; }catch(_){ }
 let rec=null, live=false, busy=null, silent=0, spokenNow=false;
-const READY="Clinic assistant · Online";
+const READY="AI Patient Assistant · Online";
 function setState(s,txt){ orb.className="mic"+(s?" "+s:""); stateEl.textContent=txt||READY; orb.setAttribute("aria-label", s==="listen"?"Stop listening":s==="talk"||s==="think"?"Interrupt Priya":"Tap to talk"); }
 function sys(t,err){ const d=document.createElement("div"); d.className="msg sys"+(err?" err":""); d.textContent=t; log.appendChild(d); d.scrollIntoView({block:"end",behavior:"smooth"}); }
 function bubble(cls,t){
@@ -284,9 +285,9 @@ const BOOK_RX=/\b(book|booking|appointment|slot|visit)\b|అపాయింట�
 function clinic(){ try{ return window.parent!==window && window.parent.clinicAPI ? window.parent.clinicAPI : null; }catch(_){ return null; } }
 function afterReply(q, r, sugg){
   const api=clinic(); const hit=api && !(sugg&&sugg.length) ? (api.best(q) || api.best(r)) : null; const list=[];
-  if(hit) list.push(["📑 See "+hit.n+" slides",()=>{ interrupt(); live=false; idle(); api.open(hit.id); }]);
+  if(hit) list.push(["View treatment guide: "+hit.n,()=>{ interrupt(); live=false; idle(); api.open(hit.id); }]);
   for(const s of (sugg||[]).slice(0,3)) if(!hit || s.id!==hit.id) list.push([s.n,()=>{ interrupt(); live=false; handle(s.x? s.n : "Tell me about "+s.n); }]);
-  if(BOOK_RX.test(q)) list.unshift(["📅 Request an appointment",()=>openBook(hit?hit.n:""),true]);
+  if(BOOK_RX.test(q)) list.unshift(["Request an appointment",()=>openBook(hit?hit.n:""),true]);
   actions(list);
   if(BOOK_RX.test(q)) setTimeout(()=>openBook(hit?hit.n:""),600);
 }
@@ -371,7 +372,7 @@ $("keyBtn").onclick=()=>{ $("menu").hidden=true; $("setup").hidden=false; $("key
 $("keyCancel").onclick=()=>{ $("setup").hidden=true; };
 $("keySave").onclick=()=>{ const k=$("keyIn").value.trim(); if(!k) return; working=null; try{ localStorage.removeItem("priya-route"); localStorage.setItem("priya-gemini-key",k); }catch(_){ sys("This browser can't save the key.",true); return; } engine= sampleFn?"claude":"gemini"; setEngineBadge(); $("setup").hidden=true; sys("AI connected. Tap the circle and say hello!"); };
 
-function greet(){ const g={ "te-IN":"నమస్తే! డాక్టర్ నిషిత క్లినిక్‌కి వెల్కమ్. నేను ప్రియ. మీకు ఏ హెల్ప్ కావాలి?","hi-IN":"नमस्ते! डॉ. निशिता क्लिनिक में आपका स्वागत है। मैं प्रिया हूँ। बताइए, मैं क्या मदद करूं?","en-IN":"Hello! Welcome to Dr. Nishita's Clinic. I'm Priya, the clinic assistant. How can I help you today?"}[lang];
+function greet(){ const g={ "te-IN":"నమస్తే! డాక్టర్ నిషిత క్లినిక్‌కి వెల్కమ్. నేను ప్రియ. మీకు ఏ హెల్ప్ కావాలి?","hi-IN":"नमस्ते! डॉ. निशिता क्लिनिक में आपका स्वागत है। मैं प्रिया हूँ। बताइए, मैं क्या मदद करूं?","en-IN":"Welcome to Dr. Nishita's Clinic. I'm Priya, your patient assistant. How may I help you today?"}[lang];
   bubble("ai",g); turns=[{role:"user",content:"(The patient opened the assistant.)"},{role:"assistant",content:g}]; }
 initEngine().then(greet);
 </script>
