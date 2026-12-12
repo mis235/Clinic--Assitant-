@@ -13,4 +13,4 @@ Server and patient page for the real voice agent. Full steps are in the build gu
 Start command: `uvicorn server:app --host 0.0.0.0 --port $PORT`
 
 Settings (environment variables): ANTHROPIC_API_KEY, SARVAM_API_KEY, SARVAM_SPEAKER, CLAUDE_MODEL,
-SITE_ORIGIN, SHEET_WEBHOOK_URL, SHEET_SECRET. Never put keys in these files.
+SITE_ORIGIN, SHEET_WEBHOOK_URL, SHEET_SECRET, RATE_LIMIT_PER_HOUR (default 30). Never put keys in these files.

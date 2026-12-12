@@ -1,8 +1,9 @@
 # server.py - Dr. Nishita's Clinic voice agent
 # Sarvam (ears + voice) + Claude (brain) + Google Sheet (conversation log and appointment requests)
 import asyncio, json, os, re, time
+from collections import defaultdict, deque
 import anthropic, httpx
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 
@@ -13,6 +14,7 @@ SPEAKER = os.environ.get("SARVAM_SPEAKER")          # a female voice from Sarvam
 SITE = os.environ.get("SITE_ORIGIN", "https://mis235.github.io")
 SHEET_URL = os.environ.get("SHEET_WEBHOOK_URL")      # the Apps Script web app address (optional)
 SHEET_SECRET = os.environ.get("SHEET_SECRET", "")
+RATE = int(os.environ.get("RATE_LIMIT_PER_HOUR", "30"))   # questions per visitor per hour
 
 PROMPT = open("agent-prompt.txt", encoding="utf-8").read()
 KB = open("clinic-knowledge-base.md", encoding="utf-8").read()
@@ -76,13 +78,33 @@ async def to_sheet(row: dict):
         pass
 
 
+_hits: dict = defaultdict(deque)
+
+
+def allowed(request: Request) -> bool:
+    """A simple per-visitor limit so nobody can run up the bill."""
+    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "?")).split(",")[0].strip()
+    now, q = time.time(), _hits[ip]
+    while q and now - q[0] > 3600:
+        q.popleft()
+    if len(q) >= RATE:
+        return False
+    q.append(now)
+    return True
+
+
 def line(obj) -> str:
     return json.dumps(obj, ensure_ascii=False) + "\n"
 
 
 @app.post("/talk")
-async def talk(audio: UploadFile | None = File(None), text: str = Form(""), lang: str = Form("te-IN"),
+async def talk(request: Request, audio: UploadFile | None = File(None), text: str = Form(""), lang: str = Form("te-IN"),
                history: str = Form("[]"), session: str = Form("")):
+    if not allowed(request):
+        busy = line({"type": "error", "text": "Lots of questions just now. Please try again in a while, "
+                                              "or call +91 93812 19187."})
+        return StreamingResponse(iter([busy]), media_type="application/x-ndjson")
+
     async def run():
         started, channel = time.time(), ("voice" if audio is not None else "text")
         try:
@@ -153,9 +175,11 @@ async def talk(audio: UploadFile | None = File(None), text: str = Form(""), lang
 
 
 @app.post("/appointment")
-async def appointment(name: str = Form(...), phone: str = Form(...), treatment: str = Form(""),
+async def appointment(request: Request, name: str = Form(...), phone: str = Form(...), treatment: str = Form(""),
                       date: str = Form(""), time_pref: str = Form(""), notes: str = Form(""),
                       lang: str = Form(""), session: str = Form(""), consent: str = Form("")):
+    if not allowed(request):
+        return JSONResponse({"ok": False, "error": "Please try again later, or call +91 93812 19187."}, 429)
     digits = re.sub(r"\D", "", phone)[-10:]
     if len(name.strip()) < 2 or not re.fullmatch(r"[6-9]\d{9}", digits):
         return JSONResponse({"ok": False, "error": "Please enter your name and a 10-digit mobile number."}, 400)
