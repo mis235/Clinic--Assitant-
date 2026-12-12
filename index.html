@@ -52,6 +52,36 @@ nav.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accen
 
 /* voice bar */
 #view-ai{margin:10px -4px 0}
+dialog#bookDlg{border:0;padding:0;border-radius:20px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--surface);color:var(--ink);box-shadow:0 24px 60px rgba(58,38,64,.25)}
+dialog#bookDlg::backdrop{background:rgba(42,28,46,.45);backdrop-filter:blur(2px)}
+#bkForm{padding:22px 22px 18px;display:flex;flex-direction:column;gap:12px}
+.bk-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.bk-head h2{font-family:var(--display);font-weight:400;font-size:24px;margin:2px 0 0}
+.bk-x{border:0;background:var(--sunk);color:var(--muted);width:34px;height:34px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
+.bk-sub{margin:0;color:var(--muted);font-size:14.5px}
+#bkStep1,#bkStep2{display:flex;flex-direction:column;gap:12px}
+#bkStep2[hidden],#bkStep1[hidden]{display:none}
+.bk-f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--muted);min-width:0}
+.bk-f input,.bk-f select,.bk-ph{width:100%;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:11px 12px;font:inherit;font-weight:400;font-size:15px;min-width:0}
+.bk-f input:focus,.bk-f select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.bk-ph{display:flex;align-items:center;gap:8px;padding:0 0 0 12px}
+.bk-ph b{color:var(--muted);font-weight:700}
+.bk-ph input{border:0;background:transparent;padding:11px 12px 11px 0;outline:none!important}
+.bk-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bk-ok{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.bk-ok input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--accent)}
+.bk-err{color:var(--warn);font-size:13.5px;min-height:1em}
+.bk-actions{display:flex;gap:10px;justify-content:flex-end}
+.bk-actions.col{flex-direction:column;align-items:stretch}
+.bk-btn{border:0;border-radius:999px;background:var(--accent);color:#fff;font-family:var(--label);font-weight:700;font-size:14px;letter-spacing:.02em;padding:12px 22px;cursor:pointer;text-align:center;text-decoration:none}
+.bk-btn.ghost{background:var(--sunk);color:var(--ink)}
+.bk-btn.wa{background:#1F8F4E}
+.bk-link{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:13.5px}
+.bk-done{width:56px;height:56px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:28px;font-weight:700;align-self:center}
+.bk-sum{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.bk-sum dt{color:var(--muted)}.bk-sum dd{margin:0;font-weight:600}
+.bk-note{margin:0;text-align:center;font-size:12.5px;color:var(--muted)}
+@media (max-width:520px){dialog#bookDlg{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92dvh}#bkForm{padding:18px 16px calc(16px + env(safe-area-inset-bottom))}.bk-two{grid-template-columns:1fr}}
 nav.tabs .booknav{background:transparent;color:var(--accent)}
 #priyaFrame{display:block;width:100%;height:calc(100dvh - 130px);min-height:560px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
 body.ai-on .vbar,body.ai-on .fab{display:none!important}
@@ -277,13 +307,41 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
     <span><b>Dr. Nishita's Clinic for Skin, Hair &amp; Aesthetics</b></span>
     <span>Road No. 7, 1st Floor, Sowbhagya Abode, beside Iran Embassy, Banjara Hills, Hyderabad 500034</span>
     <span>Call / WhatsApp <b>+91 93812 19187</b></span>
-    <span>Version 19 · 12 Dec 2026</span>
+    <span>Version 20 · 12 Dec 2026</span>
     <button type="button" id="staffBtn">Staff: QR codes &amp; voice</button>
   </footer>
   <button class="fab" id="fab" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ask a question</button>
   <div class="lightbox" id="lb" hidden><img id="lbImg" alt=""><div class="lbar"><button type="button" id="lbPrev">‹ Prev</button><span id="lbCount"></span><button type="button" id="lbNext">Next ›</button><button type="button" id="lbClose">Close</button></div></div>
 </div>
 
+<dialog id="bookDlg" aria-labelledby="bkTitle">
+  <form id="bkForm" method="dialog" novalidate>
+    <div class="bk-head">
+      <div><div class="eyebrow">Dr. Nishita's Clinic</div><h2 id="bkTitle">Request an appointment</h2></div>
+      <button type="button" class="bk-x" id="bkX" aria-label="Close">×</button>
+    </div>
+    <div id="bkStep1">
+      <p class="bk-sub">Share a few details. Our front desk will call or WhatsApp you to confirm a time.</p>
+      <label class="bk-f"><span>Full name</span><input id="bkName" autocomplete="name" placeholder="e.g. Priya Sharma"></label>
+      <label class="bk-f"><span>Mobile number</span><div class="bk-ph"><b>+91</b><input id="bkPhone" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98480 12345"></div></label>
+      <label class="bk-f"><span>Treatment or concern</span><input id="bkTreat" list="bkList" placeholder="e.g. HydraFacial, hair fall, consultation"><datalist id="bkList"></datalist></label>
+      <div class="bk-two">
+        <label class="bk-f"><span>Preferred date</span><input id="bkDate" type="date"></label>
+        <label class="bk-f"><span>Preferred time</span><select id="bkTime"><option value="">Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
+      </div>
+      <label class="bk-ok"><input id="bkOk" type="checkbox"><span>I agree that the clinic can call or WhatsApp me about this request.</span></label>
+      <div class="bk-err" id="bkErr" role="alert"></div>
+      <div class="bk-actions"><button type="button" class="bk-btn ghost" id="bkCancel">Cancel</button><button type="submit" class="bk-btn" id="bkNext">Continue</button></div>
+    </div>
+    <div id="bkStep2" hidden>
+      <div class="bk-done">✓</div>
+      <p class="bk-sub" style="text-align:center">Your request is ready. Send it to the clinic on WhatsApp, and our team will confirm your appointment.</p>
+      <dl class="bk-sum" id="bkSum"></dl>
+      <div class="bk-actions col"><a class="bk-btn wa" id="bkWa" target="_blank" rel="noopener">Send on WhatsApp</a><a class="bk-btn ghost" href="tel:+919381219187">Or call +91 93812 19187</a><button type="button" class="bk-link" id="bkEdit">Edit details</button></div>
+      <p class="bk-note">This is a request, not a confirmed booking.</p>
+    </div>
+  </form>
+</dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 (function(){ function show(m){ try{ let b=document.getElementById("errbar"); if(!b){ b=document.createElement("div"); b.id="errbar"; b.className="errbar"; document.body.appendChild(b); } b.textContent="Something went wrong on this page (v7): "+m+". Please send a screenshot of this message to the clinic team."; }catch(_){} }
@@ -2222,7 +2280,7 @@ function ask(text, spoken){
   let ans; try{ ans=localAnswer(text); }catch(err){ ans=A(lg=>G[lg].noproc,{tc:["g-noproc"]}); }
   if(ans && ans.unsure && aiKey() && /^https?:$/.test(location.protocol)) return aiAnswer(text, spoken, ans);
   reply(ans, spoken);
-  if(/\b(book|booking|appointment)\b|అపాయింట్|బుక్|अपॉइंट|बुक/i.test(text)){ const b=document.createElement("button"); b.type="button"; b.className="replay"; b.textContent="📅 Request an appointment"; b.onclick=openBooking; const last=log.lastElementChild; (last||log).appendChild(b); }
+  if(/\b(book|booking|appointment)\b|అపాయింట్|బుక్|अपॉइंट|बुक/i.test(text)){ const b=document.createElement("button"); b.type="button"; b.className="replay"; b.textContent="📅 Request an appointment"; b.onclick=()=>openBooking(""); const last=log.lastElementChild; (last||log).appendChild(b); }
 }
 document.getElementById("askF").addEventListener("submit",e=>{ e.preventDefault(); const m=document.getElementById("msg"); const v=m.value; m.value=""; ask(v); m.blur(); });
 const chipsEl=document.getElementById("chips");
@@ -2346,13 +2404,48 @@ const fab=document.getElementById("fab");
 fab.onclick=()=>{ showTab("ask"); const m=document.getElementById("msg"); m.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>m.focus(),350); };
 try{ new IntersectionObserver(es=>{ fab.hidden=es.some(e=>e.isIntersecting); }).observe(document.getElementById("askF")); }catch(_){}
 document.getElementById("staffBtn").onclick=()=>{ showTab("qr"); window.scrollTo({top:0,behavior:"smooth"}); };
-/* Priya (in the 🎤 tab) uses these to show slides and open the booking form */
+/* Priya (in the 🎤 tab) uses these to answer without an AI, show slides and open the booking form */
+let speakWait=null;
 window.clinicAPI={
   best(text){ const tn=norm(text||""); if(!tn) return null; let best=null,bs=0; for(const p of P){ const s=procScore(p,tn); if(s>bs){bs=s;best=p;} } return bs>=12 ? {id:best.id,n:best.n} : null; },
-  open(id){ openProc(id,true); window.scrollTo({top:0,behavior:"smooth"}); }
+  open(id){ openProc(id,true); window.scrollTo({top:0,behavior:"smooth"}); },
+  answer(text,lg){ let ans; try{ ans=localAnswer(text); }catch(_){ ans=A(l=>G[l].noproc,{tc:["g-noproc"]}); }
+    const tc=ans.tc||[]; const t = lg==="hi" ? (ans.hi||ans.en) : lg==="te" ? ((tc.length && tc.every(id=>TE_TXT[id])) ? tc.map(id=>TE_TXT[id]).join(" ") : (ans.te||ans.en)) : ans.en;
+    return {text:t, ans, sugg:(ans.sugg||[]).map(s=>({id:s.id,n:s.n,x:!!s.x}))}; },
+  play(ans,lg){ const kL=vlang, kS=soundOn; vlang=lg; soundOn=true; let st=false; try{ st=speak(ans); }catch(_){ } vlang=kL; soundOn=kS; return st; },
+  done(){ return new Promise(res=>{ clearInterval(speakWait); speakWait=setInterval(()=>{ if(!isSpeaking()){ clearInterval(speakWait); res(); } },250); }); },
+  stop(){ try{ stopSpeak(); }catch(_){ } },
+  book(treat){ openBooking(treat); }
 };
-function openBooking(){ showTab("ai"); const pf=document.getElementById("priyaFrame"); const go=()=>{ try{ pf.contentWindow.openBook(""); }catch(_){ } }; if(pf.contentWindow && pf.contentWindow.openBook) go(); else pf.addEventListener("load",go,{once:true}); }
-document.getElementById("bookNav").onclick=openBooking;
+const bk=id=>document.getElementById(id), bookDlg=bk("bookDlg");
+bk("bkList").innerHTML=P.map(p=>`<option value="${esc(p.n)}">`).join("");
+function openBooking(treat){
+  if(typeof treat!=="string") treat=current?current.n:"";
+  bk("bkStep1").hidden=false; bk("bkStep2").hidden=true; bk("bkErr").textContent="";
+  if(treat) bk("bkTreat").value=treat;
+  const t=new Date(); bk("bkDate").min=t.toISOString().slice(0,10);
+  try{ bookDlg.showModal(); }catch(_){ bookDlg.setAttribute("open",""); }
+  setTimeout(()=>bk(bk("bkName").value?"bkPhone":"bkName").focus(),50);
+}
+function closeBooking(){ try{ bookDlg.close(); }catch(_){ bookDlg.removeAttribute("open"); } }
+bk("bkX").onclick=closeBooking; bk("bkCancel").onclick=closeBooking;
+bookDlg.addEventListener("click",e=>{ if(e.target===bookDlg) closeBooking(); });
+bk("bkEdit").onclick=()=>{ bk("bkStep2").hidden=true; bk("bkStep1").hidden=false; };
+bk("bkForm").onsubmit=e=>{
+  e.preventDefault();
+  const name=bk("bkName").value.trim(), digits=bk("bkPhone").value.replace(/\D/g,"").slice(-10), err=bk("bkErr");
+  if(name.length<2){ err.textContent="Please enter your name."; bk("bkName").focus(); return; }
+  if(!/^[6-9]\d{9}$/.test(digits)){ err.textContent="Please enter a 10-digit mobile number."; bk("bkPhone").focus(); return; }
+  if(!bk("bkOk").checked){ err.textContent="Please tick the box so the clinic can contact you."; return; }
+  err.textContent="";
+  const treat=bk("bkTreat").value.trim()||"Consultation";
+  const d=bk("bkDate").value, when=(d? new Date(d+"T00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}) : "Any day")+", "+(bk("bkTime").value||"any time");
+  bk("bkSum").innerHTML=`<dt>Name</dt><dd>${esc(name)}</dd><dt>Mobile</dt><dd>+91 ${digits.slice(0,5)} ${digits.slice(5)}</dd><dt>Treatment</dt><dd>${esc(treat)}</dd><dt>Preferred</dt><dd>${esc(when)}</dd>`;
+  const msg=`Hello Dr. Nishita's Clinic, I'd like to request an appointment.\nName: ${name}\nMobile: +91 ${digits}\nTreatment: ${treat}\nPreferred: ${when}`;
+  bk("bkWa").href="https://wa.me/919381219187?text="+encodeURIComponent(msg);
+  bk("bkStep1").hidden=true; bk("bkStep2").hidden=false;
+};
+document.getElementById("bookNav").onclick=()=>openBooking("");
 function fromHash(){
   const [id,lg]=(location.hash||"").slice(1).split(".");
   if(lg && G[lg]) setVoiceLang(lg);
