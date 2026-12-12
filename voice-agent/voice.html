@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk to Priya</title>
+<style>
+  :root { --brand:#7b5ea7; --bg:#faf7fc; --ink:#2b2333; --soft:#ece6f3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:560px; margin:0 auto; padding:16px; min-height:100vh; display:flex; flex-direction:column; gap:12px; }
+  h1 { font-size:1.25rem; margin:0; }
+  .langs { display:flex; gap:8px; }
+  .langs button { flex:1; padding:10px; border-radius:12px; border:1px solid var(--soft); background:#fff; font-size:1rem; }
+  .langs button.on { background:var(--brand); color:#fff; border-color:var(--brand); }
+  #log { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+  .msg { padding:10px 14px; border-radius:16px; max-width:85%; line-height:1.45; }
+  .you { align-self:flex-end; background:var(--brand); color:#fff; }
+  .ai { align-self:flex-start; background:#fff; border:1px solid var(--soft); }
+  #mic { width:96px; height:96px; border-radius:50%; border:0; background:var(--brand); color:#fff; font-size:2.2rem; align-self:center; }
+  #mic.rec { background:#c0392b; }
+  #status { text-align:center; min-height:1.4em; font-size:.95rem; }
+  form { display:flex; gap:8px; }
+  input { flex:1; padding:12px; border-radius:12px; border:1px solid var(--soft); font-size:1rem; }
+  form button { padding:12px 16px; border-radius:12px; border:0; background:var(--brand); color:#fff; }
+  small { color:#6b6175; text-align:center; }
+  .chip { align-self:flex-start; padding:8px 14px; border-radius:999px; border:1px solid var(--brand); color:var(--brand); background:#fff; text-decoration:none; font-size:.95rem; }
+  #book { border:1px solid var(--soft); background:#fff; border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:8px; }
+  #book[hidden] { display:none; }
+  #book input, #book select, #book textarea { width:100%; padding:10px; border-radius:10px; border:1px solid var(--soft); font:inherit; }
+  #book label { font-size:.9rem; display:flex; gap:8px; align-items:flex-start; }
+  #book label input { width:auto; margin-top:3px; }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; }
+  .btn { padding:12px 16px; border-radius:12px; border:0; background:var(--brand); color:#fff; font:inherit; }
+  .btn.ghost { background:var(--soft); color:var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Talk to Priya · Dr. Nishita's Clinic</h1>
+  <div class="langs">
+    <button data-l="te-IN" class="on">తెలుగు</button><button data-l="hi-IN">हिन्दी</button><button data-l="en-IN">English</button>
+  </div>
+  <div id="log"><div class="msg ai">Hello! I'm Priya. Tap the mic, ask your question, then tap again to send.</div></div>
+  <div id="status"></div>
+  <button id="mic" aria-label="Speak">🎤</button>
+  <form id="book" hidden>
+    <b>Request an appointment</b>
+    <input id="bName" placeholder="Your name" autocomplete="name" required>
+    <input id="bPhone" placeholder="Mobile number" inputmode="tel" autocomplete="tel" required>
+    <input id="bTreat" placeholder="Treatment or concern (optional)">
+    <div class="row"><input id="bDate" type="date"><select id="bTime"><option value="">Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
+    <label><input id="bOk" type="checkbox"> I agree that the clinic can call or WhatsApp me about this request.</label>
+    <div class="row"><button class="btn" id="bSend">Send request</button><button class="btn ghost" id="bClose" type="button">Close</button></div>
+    <small id="bMsg"></small>
+  </form>
+  <button class="chip" id="bookBtn" type="button" style="align-self:center">📅 Request an appointment</button>
+  <form id="f"><input id="q" placeholder="Or type your question…" autocomplete="off"><button>Send</button></form>
+  <small>Answers are general information. For advice on your skin, please see Dr. Nishita. Don't share personal health details here.</small>
+</main>
+<script>
+const SERVER = "https://YOUR-SERVER-ADDRESS";        // the backend's address after you deploy it
+const SITE = "https://mis235.github.io/Clinic--Assitant-/";   // main page, for treatment slides
+const session = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())).slice(0, 13);
+let lang = "te-IN", history = [], rec = null, chunks = [], playing = null, queue = [], turn = 0, stopTimer = null;
+const $ = id => document.getElementById(id), log = $("log"), status = $("status"), mic = $("mic");
+
+document.querySelectorAll(".langs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".langs button").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); lang = b.dataset.l;
+});
+
+function bubble(cls, text) { const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text; log.append(d); log.scrollTop = 1e9; return d; }
+
+// Interrupt: stop the voice and forget anything still waiting to play
+function stopVoice() { turn++; queue = []; if (playing) { playing.pause(); playing = null; } }
+
+function playNext(myTurn) {
+  if (playing || myTurn !== turn || !queue.length) return;
+  playing = new Audio("data:audio/wav;base64," + queue.shift());
+  playing.onended = playing.onerror = () => { playing = null; playNext(myTurn); };
+  playing.play().catch(() => { playing = null; });
+}
+
+async function ask(form) {
+  stopVoice(); const myTurn = turn;
+  form.append("lang", lang); form.append("history", JSON.stringify(history.slice(-12))); form.append("session", session);
+  status.textContent = "Priya is thinking…";
+  let reply = "", aiBubble = null, question = "";
+  try {
+    const res = await fetch(SERVER + "/talk", { method: "POST", body: form });
+    const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i; while ((i = buf.indexOf("\n")) >= 0) {
+        const ev = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1);
+        if (myTurn !== turn) continue;                       // patient interrupted: ignore the rest
+        if (ev.type === "you") { question = ev.text; if (question) bubble("you", question); }
+        if (ev.type === "text") { reply += (reply ? " " : "") + ev.text; aiBubble = aiBubble || bubble("ai", ""); aiBubble.textContent = reply; log.scrollTop = 1e9; status.textContent = ""; }
+        if (ev.type === "audio") { queue.push(ev.b64); playNext(myTurn); }
+        if (ev.type === "error") bubble("ai", ev.text);
+        if (ev.type === "show") { const a = document.createElement("a"); a.className = "chip"; a.href = SITE + "#" + ev.id; a.target = "_blank"; a.textContent = "📑 See the treatment slides"; log.append(a); log.scrollTop = 1e9; }
+        if (ev.type === "book") openBook();
+      }
+    }
+    if (question && reply) history.push({ role: "user", content: question }, { role: "assistant", content: reply });
+    if (!question) status.textContent = "Sorry, I couldn't hear that. Please try again.";
+  } catch (e) { bubble("ai", "Sorry, I couldn't connect. Please call +91 93812 19187."); }
+  if (status.textContent === "Priya is thinking…") status.textContent = "";
+}
+
+mic.onclick = async () => {
+  if (rec) { rec.stop(); return; }                          // second tap: send
+  stopVoice();                                               // first tap also interrupts Priya
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    rec = new MediaRecorder(stream); chunks = [];
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = () => {
+      clearTimeout(stopTimer); stream.getTracks().forEach(t => t.stop());
+      mic.classList.remove("rec"); mic.textContent = "🎤";
+      const blob = new Blob(chunks, { type: rec.mimeType }); rec = null;
+      const f = new FormData(); f.append("audio", blob, blob.type.includes("mp4") ? "q.mp4" : "q.webm"); ask(f);
+    };
+    rec.start(); mic.classList.add("rec"); mic.textContent = "■";
+    status.textContent = "Listening… tap again when you finish";
+    stopTimer = setTimeout(() => rec && rec.stop(), 25000);  // Sarvam's quick API takes up to 30 seconds
+  } catch (e) { status.textContent = "Please allow the microphone, or type your question below."; }
+};
+
+$("f").onsubmit = e => {
+  e.preventDefault(); const t = $("q").value.trim(); if (!t) return;
+  $("q").value = ""; const f = new FormData(); f.append("text", t); ask(f);
+};
+$("q").oninput = () => stopVoice();                           // typing also interrupts
+
+// Appointment request: goes to the clinic's private sheet; staff call back to confirm
+function openBook() { $("book").hidden = false; $("bookBtn").hidden = true; $("book").scrollIntoView({ behavior: "smooth", block: "center" }); }
+$("bookBtn").onclick = openBook;
+$("bClose").onclick = () => { $("book").hidden = true; $("bookBtn").hidden = false; };
+$("book").onsubmit = async e => {
+  e.preventDefault(); const msg = $("bMsg");
+  const f = new FormData();
+  f.append("name", $("bName").value); f.append("phone", $("bPhone").value); f.append("treatment", $("bTreat").value);
+  f.append("date", $("bDate").value); f.append("time_pref", $("bTime").value); f.append("lang", lang);
+  f.append("session", session); f.append("consent", $("bOk").checked ? "yes" : "");
+  msg.textContent = "Sending…";
+  try {
+    const r = await fetch(SERVER + "/appointment", { method: "POST", body: f }); const j = await r.json();
+    if (j.ok) { $("book").reset(); $("book").hidden = true; $("bookBtn").hidden = false; bubble("ai", "Thank you! The clinic team will call or WhatsApp you to confirm the time. This is a request, not a confirmed booking."); msg.textContent = ""; }
+    else msg.textContent = j.error || "Please check the details and try again.";
+  } catch (_) { msg.textContent = "Couldn't send. Please call or WhatsApp +91 93812 19187."; }
+};
+</script>
+</body>
+</html>
