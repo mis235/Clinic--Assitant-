@@ -1,0 +1,3 @@
+id,name,brand,category,size,price_inr,skin_types,concerns,pregnancy_safe,how_to_use
+cleanser-gel-01,(product name),(brand),Cleanser,100 ml,0,oily;combination,acne;open_pores,true,Morning and night on damp skin
+sunscreen-01,(product name),(brand),Sunscreen,50 g,0,oily;combination;normal;dry;sensitive,pigmentation;tanning,true,Every morning; reapply every 3 hours outdoors

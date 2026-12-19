@@ -91,9 +91,12 @@ nav.tabs .short{display:none}
 nav.tabs button{white-space:nowrap}
 .seg.mode button{display:inline-flex;align-items:center;gap:6px}
 @media (max-width:560px){nav.tabs .long{display:none}nav.tabs .short{display:inline}nav.tabs .ic{display:none}nav.tabs .booknav .ic{display:inline}}
+#skinFrame{display:block;width:100%;height:640px;border:0;background:transparent;overflow:hidden}
+#view-skin{margin:6px -16px 0}
 #priyaFrame{display:block;width:100%;height:calc(100dvh - 130px);min-height:560px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
 body.ai-on .vbar,body.ai-on .fab{display:none!important}
-@media (max-width:520px){nav.tabs button{padding:7px 11px}}
+@media (max-width:520px){nav.tabs button{padding:7px 9px;letter-spacing:.02em}}
+@media (max-width:400px){nav.tabs button{padding:6px 7px;font-size:11.5px}}
 .vbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
 .vbar .lbl{font-family:var(--label);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;gap:6px;align-items:center}
 .seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
@@ -243,6 +246,7 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
       <button role="tab" id="tab-ask" aria-selected="true">Ask</button>
       <button role="tab" id="tab-lib" aria-selected="false">Treatments</button>
       <button role="tab" id="tab-ai" aria-selected="false"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="long">AI Assistant</span><span class="short">Priya</span></button>
+      <button role="tab" id="tab-skin" aria-selected="false"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="11" r="4"/><path d="M9.5 17c1.5 1 3.5 1 5 0"/></svg><span class="long">Skin Analysis</span><span class="short">Skin</span></button>
       <button type="button" id="bookNav" class="booknav"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span class="long">Book Appointment</span><span class="short">Book</span></button>
       <button role="tab" id="tab-off" aria-selected="false" hidden>Offers</button>
     </nav>
@@ -296,6 +300,7 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
 
   <section id="view-lib" class="lib" hidden></section>
   <section id="view-ai" hidden><iframe id="priyaFrame" title="Talk to Priya, the clinic's AI assistant" allow="microphone; autoplay"></iframe></section>
+  <section id="view-skin" hidden><iframe id="skinFrame" title="AI skin analysis" allow="camera" scrolling="no"></iframe></section>
   <section id="view-off" hidden><div class="cards" id="offers" style="margin-top:20px"></div></section>
 
   <section id="view-qr" class="desk" hidden>
@@ -315,7 +320,7 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
     <span><b>Dr. Nishita's Clinic for Skin, Hair &amp; Aesthetics</b></span>
     <span>Road No. 7, 1st Floor, Sowbhagya Abode, beside Iran Embassy, Banjara Hills, Hyderabad 500034</span>
     <span>Call / WhatsApp <b>+91 93812 19187</b></span>
-    <span>Version 21 · 12 Dec 2026</span>
+    <span>Version 22 · 19 Dec 2026</span>
     <button type="button" id="staffBtn">Staff tools</button>
   </footer>
   <button class="fab" id="fab" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ask a question</button>
@@ -2401,13 +2406,15 @@ document.getElementById("vrows").addEventListener("change",e=>{ const s=e.target
 document.getElementById("vrows").addEventListener("click",e=>{ const b=e.target.closest("[data-test]"); if(b){ if(!soundOn) setMode(true); const keep=vlang; vlang=b.dataset.test; speak({tc:["g-test"],en:TEST.en,hi:TEST.hi,te:TEST.te}); vlang=keep; } });
 
 /* ===== tabs, deep links, start ===== */
-const views={ask:"view-ask",lib:"view-lib",ai:"view-ai",off:"view-off",qr:"view-qr"};
+const views={ask:"view-ask",lib:"view-lib",ai:"view-ai",skin:"view-skin",off:"view-off",qr:"view-qr"};
 function showTab(k){
   const pf=document.getElementById("priyaFrame");
   if(k==="ai"){ if(!pf.getAttribute("src")) pf.src="priya.html?embed=1"; try{ stopSpeak(); stopTalk(); }catch(_){ } }
   else { try{ pf.contentWindow && pf.contentWindow.priyaStop && pf.contentWindow.priyaStop(); }catch(_){ } }
-  document.body.classList.toggle("ai-on",k==="ai"); for(const [key,id] of Object.entries(views)){ document.getElementById(id).hidden=key!==k; const t=document.getElementById("tab-"+key); if(t) t.setAttribute("aria-selected",key===k); } }
-for(const k of ["ask","lib","ai","off"]) document.getElementById("tab-"+k).onclick=()=>showTab(k);
+  if(k!=="skin"){ try{ const sw=document.getElementById("skinFrame").contentWindow; sw && sw.stopCam && sw.stopCam(); }catch(_){ } }
+  if(k==="skin"){ const sf=document.getElementById("skinFrame"); if(!sf.getAttribute("src")) sf.src="skin.html?embed=1"+(/[?&]demo=1/.test(location.search)?"&demo=1":""); }
+  document.body.classList.toggle("ai-on",k==="ai"||k==="skin"); for(const [key,id] of Object.entries(views)){ document.getElementById(id).hidden=key!==k; const t=document.getElementById("tab-"+key); if(t) t.setAttribute("aria-selected",key===k); } }
+for(const k of ["ask","lib","ai","skin","off"]) document.getElementById("tab-"+k).onclick=()=>showTab(k);
 const fab=document.getElementById("fab");
 fab.onclick=()=>{ showTab("ask"); const m=document.getElementById("msg"); m.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>m.focus(),350); };
 try{ new IntersectionObserver(es=>{ fab.hidden=es.some(e=>e.isIntersecting); }).observe(document.getElementById("askF")); }catch(_){}
@@ -2423,7 +2430,8 @@ window.clinicAPI={
   play(ans,lg){ const kL=vlang, kS=soundOn; vlang=lg; soundOn=true; let st=false; try{ st=speak(ans); }catch(_){ } vlang=kL; soundOn=kS; return st; },
   done(){ return new Promise(res=>{ clearInterval(speakWait); speakWait=setInterval(()=>{ if(!isSpeaking()){ clearInterval(speakWait); res(); } },250); }); },
   stop(){ try{ stopSpeak(); }catch(_){ } },
-  book(treat){ openBooking(treat); }
+  book(treat){ openBooking(treat); },
+  name(id){ const p=BYID[id]; return p ? p.n : id; }
 };
 const bk=id=>document.getElementById(id), bookDlg=bk("bookDlg");
 bk("bkList").innerHTML=P.map(p=>`<option value="${esc(p.n)}">`).join("");
@@ -2457,7 +2465,7 @@ document.getElementById("bookNav").onclick=()=>openBooking("");
 function fromHash(){
   const [id,lg]=(location.hash||"").slice(1).split(".");
   if(lg && G[lg]) setVoiceLang(lg);
-  if(BYID[id]) openProc(id,true); else if(id==="qr"||id==="staff") showTab("qr"); else if(id==="priya"||id==="ai") showTab("ai"); else if(id==="book") openBooking(); else if(id==="offers"&&OFFERS.length) showTab("off");
+  if(BYID[id]) openProc(id,true); else if(id==="qr"||id==="staff") showTab("qr"); else if(id==="priya"||id==="ai") showTab("ai"); else if(id==="book") openBooking(); else if(id==="skin") showTab("skin"); else if(id==="offers"&&OFFERS.length) showTab("off");
 }
 document.getElementById("logo").src=LOGO;
 let startV="en"; try{ startV=localStorage.getItem("vlang")||""; }catch(_){}

@@ -189,3 +189,8 @@ async def appointment(request: Request, name: str = Form(...), phone: str = Form
                     "treatment": treatment[:80], "date": date[:20], "time": time_pref[:30],
                     "notes": notes[:300], "lang": lang[:8], "session": session[:40]})
     return {"ok": True}
+
+
+# AI skin analysis (photo + quick history) - see skin.py
+import skin  # noqa: E402
+skin.setup(app, claude, to_sheet, allowed)

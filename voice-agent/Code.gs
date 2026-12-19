@@ -18,8 +18,28 @@ function doPost(e) {
         d.name + ' (' + d.phone + ') asked about ' + (d.treatment || 'a consultation') +
         '. Preferred: ' + (d.date || 'any day') + ', ' + (d.time || 'any time') + '. Open the Appointments tab to confirm.');
     }
+  } else if (d.type === 'skin') {
+    let link = '';
+    if (d.image_b64) {
+      const folder = getFolder('Skin analysis photos');
+      const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(d.image_b64), 'image/jpeg', d.code + '.jpg'));
+      link = file.getUrl();                       // private to the clinic's Google account
+    }
+    ss.getSheetByName('Skin analyses').appendRow([now, d.code, d.name, d.phone, d.age, d.skin_type, d.concerns,
+      d.needs_doctor, d.doctor_summary, d.history, d.products, link, 'New', ''].map(safe));
+    if (STAFF_EMAIL.indexOf('@') > 0) {
+      MailApp.sendEmail(STAFF_EMAIL, 'Skin analysis shared: ' + (d.name || d.code),
+        (d.name || 'A patient') + ' (' + (d.phone || 'no phone') + ') shared a skin analysis, code ' + d.code +
+        '. Skin type: ' + d.skin_type + '. ' + (d.needs_doctor ? 'Flagged for doctor review. ' : '') +
+        'Open the Skin analyses tab to review.');
+    }
   }
   return reply({ ok: true });
+}
+
+function getFolder(name) {
+  const it = DriveApp.getFoldersByName(name);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(name);
 }
 
 // Stop text that starts with = + - @ from being run as a spreadsheet formula
