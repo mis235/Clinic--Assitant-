@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Skin Analysis · Dr. Nishita's Clinic</title>
+<title>Skin & Hair Analysis · Dr. Nishita's Clinic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mulish:wght@400;600;700;800&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
 <script src="config.js"></script>
@@ -33,6 +33,15 @@ h3{font-size:17px}
 .steps li.on{color:var(--accent)}.steps li.on::before,.steps li.done::before{background:var(--accent)}
 /* intro */
 .intro{display:grid;gap:18px}
+.areas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.area{border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:14px;text-align:left;display:grid;gap:4px;color:var(--ink)}
+.area svg{color:var(--accent)}
+.area b{font-size:15px}.area span{font-size:13px;color:var(--muted)}
+.area[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.slot{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:6px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.slot img{width:40px;height:40px;border-radius:8px;object-fit:cover;background:var(--sunk)}
+.slot[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .feat div{background:var(--sunk);border-radius:14px;padding:14px}
 .feat b{display:block;font-size:14px;margin-top:6px}
@@ -120,15 +129,20 @@ h3{font-size:17px}
 <!-- Intro -->
 <section class="card intro" id="sIntro">
   <div>
-    <div class="eyebrow">Dr. Nishita's Clinic · Skin Analysis</div>
-    <h1>Understand your skin in three minutes</h1>
-    <p class="muted" style="margin:8px 0 0">Answer a few questions and take one photo. Our AI assessment shows your skin type, visible concerns and a suggested routine, and Dr. Nishita's team can review it before your visit.</p>
+    <div class="eyebrow">Dr. Nishita's Clinic · Skin &amp; Hair Analysis</div>
+    <h1>Understand your skin or hair in three minutes</h1>
+    <p class="muted" style="margin:8px 0 0">Answer a few questions and take a photo. Our AI assessment shows your skin or scalp type, visible concerns and a suggested care routine, and Dr. Nishita's team can review it before your visit.</p>
   </div>
   <div class="feat">
     <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11h6M9 15h4M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg><b>Quick history</b><span>Concerns, travel and upcoming events</span></div>
     <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>One clear photo</b><span>Front-facing, natural light, no makeup</span></div>
     <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.5 8z"/></svg><b>Personal report</b><span>Routine, pharmacy picks or a consultation</span></div>
   </div>
+  <div class="f"><span>What would you like analysed?</span>
+    <div class="areas" id="areas">
+      <button type="button" class="area" data-area="skin" aria-pressed="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3c4 0 7 3.2 7 8 0 5.5-3.5 10-7 10s-7-4.5-7-10c0-4.8 3-8 7-8z"/><path d="M9.5 15.5c1.5 1 3.5 1 5 0M9 10.5h.01M15 10.5h.01"/></svg><b>Face &amp; skin</b><span>Acne, pigmentation, tanning, pores, ageing</span></button>
+      <button type="button" class="area" data-area="hair" aria-pressed="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 13c0-5 3-9 7-9s7 4 7 9"/><path d="M8 7c1 2 3 3 6 3M5 13c0 4 3 8 7 8s7-4 7-8"/></svg><b>Hair &amp; scalp</b><span>Hair fall, thinning, dandruff, scalp health</span></button>
+    </div></div>
   <label class="f" style="max-width:280px"><span>Language for your summary</span>
     <select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option></select></label>
   <div id="soon" class="soon" hidden>
@@ -159,10 +173,25 @@ h3{font-size:17px}
   <form class="form" id="p2" novalidate hidden>
     <div><h2>Skin history</h2><p class="muted small" style="margin:4px 0 0">A few quick questions help us read your skin correctly.</p></div>
     <div class="f"><span>What would you like to improve? (choose all that apply)</span>
-      <div class="opts" id="concerns">
+      <div class="opts" id="concerns" data-for="skin">
         <button type="button" class="opt" aria-pressed="false">Acne and breakouts</button><button type="button" class="opt" aria-pressed="false">Pigmentation and dark spots</button><button type="button" class="opt" aria-pressed="false">Tanning</button><button type="button" class="opt" aria-pressed="false">Dark circles</button><button type="button" class="opt" aria-pressed="false">Open pores</button><button type="button" class="opt" aria-pressed="false">Dull skin</button><button type="button" class="opt" aria-pressed="false">Fine lines and wrinkles</button><button type="button" class="opt" aria-pressed="false">Redness and sensitivity</button><button type="button" class="opt" aria-pressed="false">Acne scars</button><button type="button" class="opt" aria-pressed="false">Uneven texture</button>
+      </div>
+      <div class="opts" id="hconcerns" data-for="hair" hidden>
+        <button type="button" class="opt" aria-pressed="false">Hair fall</button><button type="button" class="opt" aria-pressed="false">Thinning hair</button><button type="button" class="opt" aria-pressed="false">Receding hairline</button><button type="button" class="opt" aria-pressed="false">Thinning at the crown</button><button type="button" class="opt" aria-pressed="false">Bald patches</button><button type="button" class="opt" aria-pressed="false">Dandruff or flaking</button><button type="button" class="opt" aria-pressed="false">Itchy scalp</button><button type="button" class="opt" aria-pressed="false">Oily scalp</button><button type="button" class="opt" aria-pressed="false">Dry, frizzy or breaking hair</button><button type="button" class="opt" aria-pressed="false">Early greying</button>
       </div></div>
-    <div class="f"><span>By midday, how does your skin usually feel?</span>
+    <div class="f" data-for="hair" hidden><span>How long have you had this?</span>
+      <div class="opts" data-one="duration"><button type="button" class="opt" aria-pressed="false">Less than 3 months</button><button type="button" class="opt" aria-pressed="false">3 to 12 months</button><button type="button" class="opt" aria-pressed="false">More than a year</button></div></div>
+    <div class="f" data-for="hair" hidden><span>How does your scalp usually feel?</span>
+      <div class="opts" data-one="scalp"><button type="button" class="opt" aria-pressed="false">Oily within a day</button><button type="button" class="opt" aria-pressed="false">Dry or tight</button><button type="button" class="opt" aria-pressed="false">Itchy or flaky</button><button type="button" class="opt" aria-pressed="false">Comfortable</button></div></div>
+    <div class="two" data-for="hair" hidden>
+      <div class="f"><span>Hair loss in the family?</span><div class="opts" data-one="family"><button type="button" class="opt" aria-pressed="false">Yes</button><button type="button" class="opt" aria-pressed="false">No</button><button type="button" class="opt" aria-pressed="false">Not sure</button></div></div>
+      <div class="f"><span>Fever, illness, surgery or delivery in the last 6 months?</span><div class="opts" data-one="illness"><button type="button" class="opt" aria-pressed="false">Yes</button><button type="button" class="opt" aria-pressed="false">No</button></div></div>
+    </div>
+    <div class="two" data-for="hair" hidden>
+      <label class="f"><span>Known health conditions</span><input id="conditions" placeholder="e.g. thyroid, PCOS, anaemia, none"></label>
+      <label class="f"><span>Colouring, straightening or heat styling</span><input id="styling" placeholder="e.g. keratin in June, daily straightener"></label>
+    </div>
+    <div class="f" data-for="skin"><span>By midday, how does your skin usually feel?</span>
       <div class="opts" data-one="feel"><button type="button" class="opt" aria-pressed="false">Oily all over</button><button type="button" class="opt" aria-pressed="false">Oily on forehead and nose only</button><button type="button" class="opt" aria-pressed="false">Tight or dry</button><button type="button" class="opt" aria-pressed="false">Comfortable</button><button type="button" class="opt" aria-pressed="false">Easily irritated</button></div></div>
     <div class="two">
       <label class="f"><span>Allergies or reactions to products</span><input id="allergy" placeholder="None, or describe"></label>
@@ -192,7 +221,8 @@ h3{font-size:17px}
   </form>
 
   <div class="form" id="p3" hidden>
-    <div><h2>Take a clear photo</h2><p class="muted small" style="margin:4px 0 0">Face the camera straight on and keep your face inside the outline.</p></div>
+    <div><h2 id="photoTitle">Take a clear photo</h2><p class="muted small" style="margin:4px 0 0" id="photoSub">Face the camera straight on and keep your face inside the outline.</p></div>
+    <div class="slots" id="slots"></div>
     <div class="tips">
       <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>Natural daylight</div>
       <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>No makeup or filters</div>
@@ -210,6 +240,7 @@ h3{font-size:17px}
       <button class="btn" type="button" id="camOn">Turn on camera</button>
       <button class="btn" type="button" id="snap" hidden>Take photo</button>
       <button class="btn ghost" type="button" id="retake" hidden>Retake</button>
+      <button class="btn line" type="button" id="flip" hidden>Switch camera</button>
       <label class="btn line" style="cursor:pointer">Upload photo<input type="file" id="file" accept="image/*" hidden></label>
     </div>
     <label class="check"><input type="checkbox" id="okAi"><span>I understand this is an AI-assisted cosmetic assessment, not a medical diagnosis.</span></label>
@@ -242,7 +273,13 @@ const parentApi = () => { try { return window.parent !== window && window.parent
 function book(treat) { const api = parentApi(); if (api && api.book) api.book(treat || "Skin consultation"); else location.href = "index.html#book"; }
 document.addEventListener("click", e => { if (e.target.closest("[data-book]")) book(e.target.closest("[data-book]").dataset.book || ""); });
 
-let photo = "", stream = null, page = 1;
+let photo = "", stream = null, page = 1, area = "skin", facing = "user", slot = 0;
+let photos = [];
+const SLOTS = {
+  skin: [{ label: "Face", req: true, title: "Take a clear photo of your face", sub: "Face the camera straight on and keep your face inside the outline." }],
+  hair: [{ label: "Top of head", req: true, title: "Photo 1: top of the head", sub: "Part your hair in the middle. Ask someone to photograph the top of your head from above, or use the back camera." },
+         { label: "Front hairline", req: false, title: "Photo 2: front hairline (optional)", sub: "Pull your hair back and photograph your forehead and hairline straight on." }]
+};
 /* Inside the clinic website the page grows to its full height, so the patient scrolls one page only */
 function fit() { try { const fr = window.frameElement; if (fr) fr.style.height = Math.max(560, document.documentElement.scrollHeight) + "px"; } catch (_) { } }
 if (window.ResizeObserver) new ResizeObserver(fit).observe(document.body); window.addEventListener("load", fit);
@@ -250,7 +287,11 @@ function toTop() {
   try { const fr = window.frameElement; if (fr) { window.parent.scrollTo({ top: fr.getBoundingClientRect().top + window.parent.scrollY - 12, behavior: "smooth" }); return; } } catch (_) { }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-const state = { feel: "", pregnancy: "", travel: "", event: "" };
+const state = { feel: "", pregnancy: "", travel: "", event: "", duration: "", scalp: "", family: "", illness: "" };
+$("areas").onclick = e => { const b = e.target.closest(".area"); if (!b) return; area = b.dataset.area;
+  $("areas").querySelectorAll(".area").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  document.querySelectorAll("[data-for]").forEach(el => el.hidden = el.dataset.for !== area);
+  facing = area === "hair" ? "environment" : "user"; photos = []; slot = 0; };
 
 if (!SERVER && !DEMO) { $("soon").hidden = false; $("startRow").hidden = true; }
 
@@ -268,6 +309,7 @@ document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => {
 });
 
 /* ---------- choices ---------- */
+$("hconcerns").onclick = e => { const b = e.target.closest(".opt"); if (b) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); };
 $("concerns").onclick = e => { const b = e.target.closest(".opt"); if (b) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); };
 document.querySelectorAll("[data-one]").forEach(group => group.onclick = e => {
   const b = e.target.closest(".opt"); if (!b) return;
@@ -288,25 +330,43 @@ $("p1").onsubmit = e => {
 };
 $("p2").onsubmit = e => {
   e.preventDefault(); const err = $("e2");
-  if (!document.querySelector('#concerns [aria-pressed="true"]')) { err.textContent = "Please choose at least one thing you would like to improve."; return; }
-  if (!state.feel) { err.textContent = "Please tell us how your skin feels by midday."; return; }
-  err.textContent = ""; show(3);
+  const list = area === "hair" ? "#hconcerns" : "#concerns";
+  if (!document.querySelector(list + ' [aria-pressed="true"]')) { err.textContent = "Please choose at least one thing you would like to improve."; return; }
+  if (area === "skin" && !state.feel) { err.textContent = "Please tell us how your skin feels by midday."; return; }
+  if (area === "hair" && !state.duration) { err.textContent = "Please tell us how long you have had this."; return; }
+  err.textContent = ""; show(3); renderSlots();
 };
 
 /* ---------- camera ---------- */
 async function camOn() {
   $("e3").textContent = "";
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 1600 } }, audio: false });
-    const v = $("video"); v.srcObject = stream; await v.play();
-    v.hidden = false; $("oval").hidden = false; $("camhint").hidden = false; $("camempty").hidden = true; $("shot").hidden = true;
-    $("camOn").hidden = true; $("snap").hidden = false; $("retake").hidden = true;
+    stopCam();
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 1600 } }, audio: false });
+    const v = $("video"); v.srcObject = stream; v.style.transform = facing === "user" ? "scaleX(-1)" : "none"; await v.play();
+    v.hidden = false; $("oval").hidden = area !== "skin"; $("camhint").hidden = area !== "skin"; $("camempty").hidden = true; $("shot").hidden = true;
+    $("camOn").hidden = true; $("snap").hidden = false; $("retake").hidden = true; $("flip").hidden = false;
   } catch (_) { $("e3").textContent = "The camera could not start. Please allow camera access, or upload a photo instead."; }
 }
 function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } $("video").hidden = true; $("oval").hidden = true; $("camhint").hidden = true; }
 function setPhoto(dataUrl) {
-  photo = dataUrl; $("shot").src = dataUrl; $("shot").hidden = false; $("camempty").hidden = true;
-  stopCam(); $("snap").hidden = true; $("camOn").hidden = true; $("retake").hidden = false; ready();
+  photos[slot] = dataUrl; photo = photos[0] || dataUrl; $("shot").src = dataUrl; $("shot").hidden = false; $("camempty").hidden = true;
+  stopCam(); $("snap").hidden = true; $("flip").hidden = true; $("camOn").hidden = true; $("retake").hidden = false;
+  const next = SLOTS[area].findIndex((s, i) => !photos[i]);
+  renderSlots(); if (next > 0) { $("camOn").hidden = false; $("camOn").textContent = "Next photo"; $("camOn").onclick = () => { selectSlot(next); camOn(); }; }
+  ready();
+}
+function selectSlot(i) {
+  slot = i; const d = SLOTS[area][i]; $("photoTitle").textContent = d.title; $("photoSub").textContent = d.sub;
+  if (photos[i]) { $("shot").src = photos[i]; $("shot").hidden = false; $("camempty").hidden = true; $("retake").hidden = false; }
+  else { $("shot").hidden = true; $("camempty").hidden = !!stream; $("retake").hidden = true; }
+  renderSlots();
+}
+function renderSlots() {
+  const d = SLOTS[area]; $("photoTitle").textContent = d[slot].title; $("photoSub").textContent = d[slot].sub;
+  $("slots").hidden = d.length < 2;
+  $("slots").innerHTML = d.map((x, i) => `<button type="button" class="slot" data-i="${i}" aria-pressed="${i === slot}">${photos[i] ? `<img src="${photos[i]}" alt="">` : `<img alt="">`}${esc(x.label)}${x.req ? "" : " (optional)"}</button>`).join("");
+  $("slots").querySelectorAll(".slot").forEach(b => b.onclick = () => { stopCam(); selectSlot(+b.dataset.i); $("camOn").hidden = !!photos[+b.dataset.i]; $("camOn").textContent = "Turn on camera"; $("camOn").onclick = camOn; });
 }
 function fromSource(src, w, h, mirror) {
   const max = 1024, s = Math.min(1, max / Math.max(w, h)), c = $("cv");
@@ -317,15 +377,16 @@ function fromSource(src, w, h, mirror) {
   return c.toDataURL("image/jpeg", 0.85);
 }
 $("camOn").onclick = camOn;
-$("snap").onclick = () => { const v = $("video"); setPhoto(fromSource(v, v.videoWidth, v.videoHeight, true)); };
-$("retake").onclick = () => { photo = ""; $("shot").hidden = true; $("retake").hidden = true; ready(); camOn(); };
+$("snap").onclick = () => { const v = $("video"); setPhoto(fromSource(v, v.videoWidth, v.videoHeight, facing === "user")); };
+$("retake").onclick = () => { photos[slot] = ""; photo = photos[0] || ""; $("shot").hidden = true; $("retake").hidden = true; renderSlots(); ready(); camOn(); };
+$("flip").onclick = () => { facing = facing === "user" ? "environment" : "user"; camOn(); };
 $("file").onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   if (!/^image\//.test(f.type)) { $("e3").textContent = "Please choose a photo."; return; }
   const img = new Image(); img.onload = () => { setPhoto(fromSource(img, img.naturalWidth, img.naturalHeight, false)); URL.revokeObjectURL(img.src); };
   img.src = URL.createObjectURL(f); e.target.value = "";
 };
-function ready() { $("analyse").disabled = !(photo && $("okAi").checked); }
+function ready() { $("analyse").disabled = !(photos[0] && $("okAi").checked); }
 $("okAi").onchange = ready;
 
 /* ---------- analysis ---------- */
@@ -333,8 +394,10 @@ function history() {
   return {
     name: $("name").value.trim(), age: $("age").value.trim(), gender: $("gender").value,
     phone: "+91 " + $("phone").value.replace(/\D/g, "").slice(-10),
-    concerns: [...document.querySelectorAll('#concerns [aria-pressed="true"]')].map(b => b.textContent).join(", "),
-    skin_feel: state.feel, allergies: $("allergy").value.trim() || "None mentioned", current_products: $("current").value.trim(),
+    area: area === "hair" ? "Hair and scalp" : "Face skin",
+    concerns: [...document.querySelectorAll((area === "hair" ? "#hconcerns" : "#concerns") + ' [aria-pressed="true"]')].map(b => b.textContent).join(", "),
+    ...(area === "skin" ? { skin_feel: state.feel } : { duration: state.duration, scalp_feel: state.scalp, family_history: state.family || "Not answered",
+      recent_illness_or_delivery: state.illness || "Not answered", known_conditions: $("conditions").value.trim() || "None mentioned", hair_styling: $("styling").value.trim() }), allergies: $("allergy").value.trim() || "None mentioned", current_products: $("current").value.trim(),
     pregnancy: $("pregRow").hidden ? "Not applicable" : (state.pregnancy || "Not answered"),
     recent_travel: state.travel === "Yes" ? `${$("travelWhere").value.trim() || "Yes"} (${$("travelSun").value || "sun not stated"})` : "No",
     upcoming_event: state.event === "Yes" ? `${$("eventType").value || "Event"} on ${$("eventDate").value || "date not given"}` : "No",
@@ -349,10 +412,10 @@ $("analyse").onclick = async () => {
   const h = history();
   try {
     let r;
-    if (DEMO && !SERVER) { await new Promise(res => setTimeout(res, 3000)); r = sample(); }
+    if (DEMO && !SERVER) { await new Promise(res => setTimeout(res, 3000)); r = sample(area); }
     else {
       const res = await fetch(SERVER + "/analyze", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: photo, history: h, lang: $("lang").value, share: $("okShare").checked ? "yes" : "" }) });
+        body: JSON.stringify({ area, images: photos.filter(Boolean), history: h, lang: $("lang").value, share: $("okShare").checked ? "yes" : "" }) });
       r = await res.json();
       if (!r.ok) throw new Error(r.error || "failed");
     }
@@ -369,27 +432,29 @@ $("analyse").onclick = async () => {
 const SEV = { mild: 1, moderate: 2, marked: 3 };
 function meter(s) { const n = SEV[s] || 1; return `<span class="meter" aria-label="${esc(s)}"><i class="f"></i><i class="${n > 1 ? "f" : ""}"></i><i class="${n > 2 ? "f" : ""}"></i><span>${esc(s)}</span></span>`; }
 function results(r, h) {
+  const isHair = (r.area || area) === "hair", res = r.result || r.skin_type;
   const api = parentApi(), date = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
   const shared = $("okShare").checked && SERVER;
   const concerns = (r.concerns || []).map(c => `<div class="concern"><b>${esc(c.label)}</b>${meter(c.severity)}<p>${esc(c.note)}</p></div>`).join("") || `<p class="muted" style="margin:0">No major concerns were visible in this photo.</p>`;
   const prods = (r.products || []).map(p => `<div class="prod"><span class="cat">${esc(p.category || "")}</span><b>${esc(p.name)}</b><span class="small muted">${esc([p.brand, p.size].filter(Boolean).join(" · "))}</span><span class="why">${esc(p.reason || "")}</span>${p.price_inr ? `<span class="price">₹${Number(p.price_inr).toLocaleString("en-IN")}</span>` : ""}</div>`).join("");
   const treats = (r.treatment_ids || []).map(id => { const n = api && api.name ? api.name(id) : id.replace(/-/g, " "); return `<button class="chip" type="button" data-treat="${esc(id)}">${esc(n)}</button>`; }).join("");
-  const wa = `Hello Dr. Nishita's Clinic, I completed the online skin analysis.\nReport: ${r.code}\nName: ${h.name}\nMobile: ${h.phone}\nSkin type: ${r.skin_type}\nConcerns: ${(r.concerns || []).map(c => c.label).join(", ") || "none"}\nI would like to ${r.needs_doctor ? "book a consultation" : "know more about the suggested care"}.`;
+  const wa = `Hello Dr. Nishita's Clinic, I completed the online ${isHair ? "hair and scalp" : "skin"} analysis.\nReport: ${r.code}\nName: ${h.name}\nMobile: ${h.phone}\n${isHair ? "Scalp" : "Skin type"}: ${res}\nConcerns: ${(r.concerns || []).map(c => c.label).join(", ") || "none"}\nI would like to ${r.needs_doctor ? "book a consultation" : "know more about the suggested care"}.`;
   $("sRes").innerHTML = `
-  <div class="card"><div class="rhead"><div><div class="eyebrow">Your skin report${DEMO && !SERVER ? " · sample for staff preview" : ""}</div><h1>Hello ${esc(h.name.split(" ")[0])}, here is your analysis</h1></div>
+  <div class="card"><div class="rhead"><div><div class="eyebrow">Your ${isHair ? "hair & scalp" : "skin"} report${DEMO && !SERVER ? " · sample for staff preview" : ""}</div><h1>Hello ${esc(h.name.split(" ")[0])}, here is your analysis</h1></div>
     <div class="code">Report<b>${esc(r.code)}</b>${esc(date)}</div></div>
     <p class="muted" style="margin:10px 0 0">${esc(r.patient_summary)}</p></div>
-  <div class="card typecard"><img src="${photo}" alt="Your photo"><div><div class="eyebrow">Skin type</div><div class="t">${esc(r.skin_type === "unclear" ? "Needs in-person check" : r.skin_type + " skin")}</div><p class="muted small" style="margin:4px 0 0">${esc(r.skin_type_reason)}</p></div></div>
-  ${r.needs_doctor ? `<div class="alert doc"><h3>We recommend a consultation with Dr. Nishita</h3><ul>${(r.doctor_reasons || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul><div><button class="btn" type="button" data-book="Skin consultation">Book a consultation</button></div></div>` : ""}
+  <div class="card typecard"><img src="${photos[0]}" alt="Your photo"><div><div class="eyebrow">${isHair ? "Scalp condition" : "Skin type"}</div><div class="t">${esc(res === "unclear" ? "Needs in-person check" : isHair ? (res === "healthy" ? "Healthy scalp" : res + " scalp") : res + " skin")}</div><p class="muted small" style="margin:4px 0 0">${esc(r.result_reason || r.skin_type_reason)}</p></div></div>
+  ${r.needs_doctor ? `<div class="alert doc"><h3>We recommend a consultation with Dr. Nishita</h3><ul>${(r.doctor_reasons || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul><div><button class="btn" type="button" data-book="${isHair ? "Hair consultation" : "Skin consultation"}">Book a consultation</button></div></div>` : ""}
   <div class="card"><h3>What we can see</h3><div style="margin-top:8px">${concerns}</div></div>
-  <div class="card"><h3>Suggested daily routine</h3><div class="routine" style="margin-top:6px">
+  <div class="card"><h3>${isHair ? "Suggested hair and scalp care" : "Suggested daily routine"}</h3><div class="routine" style="margin-top:6px">
     <div><div class="eyebrow">Morning</div><ol>${(r.routine_morning || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>
-    <div><div class="eyebrow">Evening</div><ol>${(r.routine_evening || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol></div></div></div>
-  ${r.needs_doctor ? "" : `<div class="card"><h3>From our clinic pharmacy</h3>${prods ? `<div class="prods" style="margin-top:12px">${prods}</div><p class="small muted" style="margin:10px 0 0">Available at the clinic pharmacy. Ask our team before starting any new product.</p>` : `<p class="muted" style="margin:8px 0 0">Our pharmacy team will suggest the right products for your skin at your visit.</p>`}</div>`}
+    <div><div class="eyebrow">${isHair ? "Wash days and night" : "Evening"}</div><ol>${(r.routine_evening || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol></div></div>
+    ${(r.lifestyle || []).length ? `<div class="eyebrow" style="margin-top:14px">Everyday habits</div><ul style="margin:8px 0 0;padding-left:20px;font-size:14px;display:grid;gap:4px">${r.lifestyle.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
+  ${r.needs_doctor ? "" : `<div class="card"><h3>From our clinic pharmacy</h3>${prods ? `<div class="prods" style="margin-top:12px">${prods}</div><p class="small muted" style="margin:10px 0 0">Available at the clinic pharmacy. Ask our team before starting any new product.</p>` : `<p class="muted" style="margin:8px 0 0">Our pharmacy team will suggest the right products for your ${isHair ? "hair and scalp" : "skin"} at your visit.</p>`}</div>`}
   ${treats ? `<div class="card"><h3>Clinic treatments that may help</h3><p class="small muted" style="margin:4px 0 10px">Dr. Nishita will confirm what suits you.</p><div class="chips">${treats}</div></div>` : ""}
   <div class="card cta">
     ${shared ? `<div class="alert ok"><b>Shared with Dr. Nishita's team</b><span class="small">Mention report <b>${esc(r.code)}</b> when you call or visit.</span></div>` : ""}
-    <button class="btn" type="button" data-book="${r.needs_doctor ? "Skin consultation" : "Skin consultation"}">Book a skin consultation</button>
+    <button class="btn" type="button" data-book="${isHair ? "Hair consultation" : "Skin consultation"}">Book a ${isHair ? "hair" : "skin"} consultation</button>
     <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${CLINIC_WA}?text=${encodeURIComponent(wa)}">Send report to the clinic on WhatsApp</a>
     <button class="btn line" type="button" id="again">Start a new analysis</button>
     <p class="disc">AI-assisted cosmetic assessment, not a medical diagnosis. Results depend on photo quality and lighting. Dr. Nishita will confirm what is right for you.</p>
@@ -399,13 +464,23 @@ function results(r, h) {
   $("again").onclick = () => location.reload();
 }
 
-function sample() {
-  return { ok: true, code: "SK-DEMO1", photo_ok: true, skin_type: "combination",
-    skin_type_reason: "Shine across the forehead and nose with normal cheeks, which matches what you told us.",
+function sample(kind) {
+  if (kind === "hair") return { ok: true, area: "hair", code: "HR-DEMO1", photo_ok: true, result: "oily",
+    result_reason: "The scalp looks oily with mild flaking, and hair density is mildly reduced, mostly over the crown.",
+    concerns: [{ label: "Thinning at the crown", severity: "mild", note: "The parting looks slightly wider at the top." }, { label: "Dandruff and flaking", severity: "mild", note: "Small white flakes near the parting." }],
+    needs_doctor: false, doctor_reasons: [],
+    routine_morning: ["Gentle anti-dandruff shampoo on wash days", "Lightweight conditioner on lengths only"],
+    routine_evening: ["Wash 3 to 4 times a week", "Avoid oiling an already oily, flaky scalp"],
+    lifestyle: ["Protein in every meal", "7 to 8 hours of sleep", "Limit daily heat styling"],
+    products: [], treatment_ids: ["gfc", "qr678"],
+    patient_summary: "Your scalp is oily with mild dandruff and some early thinning at the crown. Dr. Nishita can check the cause and suggest a plan such as GFC." };
+  return { ok: true, area: "skin", code: "SK-DEMO1", photo_ok: true, result: "combination",
+    result_reason: "Shine across the forehead and nose with normal cheeks, which matches what you told us.",
     concerns: [{ label: "Tanning on cheeks and nose", severity: "moderate", note: "Likely from recent sun exposure." }, { label: "Open pores on the nose", severity: "mild", note: "Common with an oily T-zone." }, { label: "Uneven skin tone", severity: "mild", note: "Slightly darker patches on the upper cheeks." }],
     needs_doctor: false, doctor_reasons: [],
     routine_morning: ["Gentle gel cleanser", "Light oil-free moisturiser", "Broad-spectrum sunscreen SPF 50, reapplied outdoors"],
     routine_evening: ["Gentle cleanser", "Hydrating serum", "Light moisturiser"],
+    lifestyle: ["Reapply sunscreen every 3 hours outdoors", "Drink enough water"],
     products: [], treatment_ids: ["laser-toning", "hydrafacial"],
     patient_summary: "Your skin is combination type with some tanning after your recent trip. A simple routine with daily sunscreen will help, and Dr. Nishita can suggest a treatment plan before your function." };
 }

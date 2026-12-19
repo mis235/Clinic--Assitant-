@@ -32,6 +32,10 @@ html.embed .app{max-width:none}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(58,38,64,.12)}
 .icon{border:0;background:transparent;color:var(--muted);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
 .icon:hover{background:var(--sunk)}
+.stopb{width:auto;padding:0 12px;gap:6px;display:inline-flex;align-items:center;border-radius:999px;background:#C0392B;color:#fff;font-weight:800;font-size:13px}
+.stopb:hover{background:#A93226}
+#muteBtn .cross{display:none}#muteBtn[aria-pressed="true"] .cross{display:inline}#muteBtn[aria-pressed="true"] .wave{display:none}
+#muteBtn[aria-pressed="true"]{color:var(--accent)}
 .menu{position:absolute;right:12px;top:60px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(58,38,64,.14);padding:6px;z-index:5;min-width:220px}
 .menu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:10px 12px;border-radius:8px;font-size:14px}
 .menu button:hover{background:var(--sunk)}
@@ -83,6 +87,7 @@ html.embed .app{max-width:none}
 .btns{display:flex;gap:8px}
 .btn{border:0;background:var(--accent);color:#fff;border-radius:999px;padding:0 18px;font-weight:700;min-height:42px}
 .btn.ghost{background:var(--sunk);color:var(--ink)}
+@media (max-width:420px){.who small{display:none}.seg button{padding:5px 7px}.bar{gap:8px}.av,.av img{width:38px;height:38px}}
 @media (max-width:480px){.bar{padding:10px 12px;gap:10px}.seg button{padding:5px 8px;font-size:12px}.who small{font-size:12px}}
 </style>
 <script>if(/[?&]embed=1/.test(location.search)) document.documentElement.classList.add("embed");</script>
@@ -96,6 +101,8 @@ html.embed .app{max-width:none}
     <div class="seg" role="group" aria-label="Language you will speak">
       <button data-l="te-IN" aria-pressed="true">తెలుగు</button><button data-l="hi-IN" aria-pressed="false">हिन्दी</button><button data-l="en-IN" aria-pressed="false">EN</button>
     </div>
+    <button class="icon stopb" id="stopBtn" type="button" hidden aria-label="Stop Priya"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Stop</span></button>
+    <button class="icon" id="muteBtn" type="button" aria-pressed="false" aria-label="Mute voice replies" title="Voice replies on/off"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="cross" d="M16 9l6 6M22 9l-6 6"/></svg></button>
     <button class="icon" id="menuBtn" type="button" aria-label="More options"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     <div class="menu" id="menu" hidden>
       <button id="newChat" type="button">New conversation</button>
@@ -144,7 +151,7 @@ document.getElementById("logo").src=LOGO;
 const $=id=>document.getElementById(id);
 const log=$("log"), orb=$("orb"), stateEl=$("state");
 let lang="en-IN"; try{ lang=localStorage.getItem("priya-lang")||lang; }catch(_){}
-document.querySelectorAll("[data-l]").forEach(b=>{ b.setAttribute("aria-pressed", b.dataset.l===lang); b.onclick=()=>{ lang=b.dataset.l; try{localStorage.setItem("priya-lang",lang);}catch(_){} document.querySelectorAll("[data-l]").forEach(x=>x.setAttribute("aria-pressed",x===b)); }; });
+document.querySelectorAll("[data-l]").forEach(b=>{ b.setAttribute("aria-pressed", b.dataset.l===lang); b.onclick=()=>{ lang=b.dataset.l; try{localStorage.setItem("priya-lang",lang);}catch(_){} try{ const api=clinic(); api && api.lang && api.lang(lang.slice(0,2)); }catch(_){} document.querySelectorAll("[data-l]").forEach(x=>x.setAttribute("aria-pressed",x===b)); }; });
 
 /* ---------- conversation memory ---------- */
 let turns=[];  // {role:"user"|"assistant", content}
@@ -251,7 +258,7 @@ function sayNext(){ if(!sayQ.length){ saying=false; if(sayDone){ const f=sayDone
   if(!synth || (!v && tag!=="en-IN")){ saying=false; sayQ=[]; if(sayDone){ const f=sayDone; sayDone=null; f(); } return; }
   const u=new SpeechSynthesisUtterance(cleanSay(s)); if(v){u.voice=v;u.lang=v.lang;} else u.lang=tag; u.rate=tag==="en-IN"?1:.95;
   u.onend=u.onerror=()=>sayNext(); synth.speak(u); }
-function say(sentence){ if(!sentence.trim()) return; sayQ.push(sentence.trim()); if(!saying) sayNext(); }
+function say(sentence){ if(!sentence.trim() || muted) return; sayQ.push(sentence.trim()); if(!saying) sayNext(); }
 function sayFinished(){ return new Promise(res=>{ if(!saying && !sayQ.length) res(); else sayDone=res; }); }
 function stopVoice(){ sayQ=[]; saying=false; sayDone=null; if(synth) synth.cancel(); }
 
@@ -259,9 +266,28 @@ function stopVoice(){ sayQ=[]; saying=false; sayDone=null; if(synth) synth.cance
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let inFrame = window.top!==window.self;
 try{ if(inFrame && window.top.location.host===location.host) inFrame=false; }catch(_){ }
-let rec=null, live=false, busy=null, silent=0, spokenNow=false;
+let rec=null, live=false, busy=null, silent=0, spokenNow=false, turnId=0, replyNow="";
+let muted=false; try{ muted=localStorage.getItem("priya-muted")==="1"; }catch(_){}
+/* Voice barge-in (computers): while Priya speaks in a voice conversation, keep listening; if the patient
+   starts a new question, stop at once and answer it. Phones use the Stop button / mic tap instead,
+   because most phones can't record and play sound at the same time. */
+const MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+let brec=null;
+function echo(heard){ const w=heard.toLowerCase().split(/\s+/).filter(Boolean); if(!w.length) return true; const r=replyNow.toLowerCase(); return w.filter(x=>r.includes(x)).length/w.length>0.6; }
+function bargeIn(){
+  if(!SR || MOBILE || !live || brec) return;
+  try{
+    brec=new SR(); brec.lang=lang; brec.interimResults=true; brec.continuous=true;
+    brec.onresult=e=>{ const t=[...e.results].slice(e.resultIndex).map(r=>r[0].transcript).join(" ").trim(); const fin=[...e.results].slice(e.resultIndex).some(r=>r.isFinal);
+      if(t.split(/\s+/).length>=2 && !echo(t) && fin){ const q=t; stopBarge(); interrupt(); live=true; spokenNow=true; handle(q); } };
+    brec.onend=()=>{ brec=null; if(orb.classList.contains("talk")) bargeIn(); };
+    brec.onerror=()=>{};
+    brec.start();
+  }catch(_){ brec=null; }
+}
+function stopBarge(){ if(brec){ const b=brec; brec=null; b.onend=null; try{ b.abort(); }catch(_){ } } }
 const READY="AI Patient Assistant · Online";
-function setState(s,txt){ orb.className="mic"+(s?" "+s:""); stateEl.textContent=txt||READY; orb.setAttribute("aria-label", s==="listen"?"Stop listening":s==="talk"||s==="think"?"Interrupt Priya":"Tap to talk"); }
+function setState(s,txt){ orb.className="mic"+(s?" "+s:""); $("stopBtn").hidden=!(s==="talk"||s==="think"); if(s==="talk") bargeIn(); else stopBarge(); stateEl.textContent=txt||READY; orb.setAttribute("aria-label", s==="listen"?"Stop listening":s==="talk"||s==="think"?"Interrupt Priya":"Tap to talk"); }
 function sys(t,err){ const d=document.createElement("div"); d.className="msg sys"+(err?" err":""); d.textContent=t; log.appendChild(d); d.scrollIntoView({block:"end",behavior:"smooth"}); }
 function bubble(cls,t){
   const row=document.createElement("div"); row.className="row "+cls;
@@ -295,18 +321,19 @@ function openBook(treat){ const api=clinic(); interrupt(); live=false; idle(); i
 window.openBook=openBook;
 window.priyaStop=()=>{ try{ live=false; interrupt(); idle(); }catch(_){ } };
 function idle(){ setState("", ""); }
-function interrupt(){ stopVoice(); try{ const api=clinic(); if(api && api.stop) api.stop(); }catch(_){} if(busy){ busy.abort(); busy=null; } if(rec){ try{rec.onend=null; rec.abort();}catch(_){} rec=null; } }
+function interrupt(){ turnId++; stopBarge(); stopVoice(); try{ const api=clinic(); if(api && api.stop) api.stop(); }catch(_){} if(busy){ busy.abort(); busy=null; } if(rec){ try{rec.onend=null; rec.abort();}catch(_){} rec=null; } }
 
 /* ---------- one turn ---------- */
 async function handle(text){
   if(engine==="none"){ return instant(text); }
+  const my=++turnId;
   bubble("me",text); turns.push({role:"user",content:text});
   if(turns.length>24) turns=turns.slice(-24);
   setState("think","Typing…"); let dots=typing();
   const ctl=new AbortController(); busy=ctl;
   let reply="", spokenUpTo=0, bub=null;
   const onText=(t)=>{ if(ctl.signal.aborted) return;
-    if(!bub){ if(dots){ dots.remove(); dots=null; } bub=bubble("ai",""); setState("talk","Speaking… tap the mic to interrupt"); }
+    if(!bub){ if(dots){ dots.remove(); dots=null; } bub=bubble("ai",""); if(!muted) setState("talk","Speaking… tap Stop or ask anything"); }
     bub.textContent=t; bub.scrollIntoView({block:"end"});
     const done=t.slice(spokenUpTo); const m=done.match(/^[\s\S]*?[.!?।](\s|$)/);
     if(m){ say(m[0]); spokenUpTo+=m[0].length; } };
@@ -333,25 +360,28 @@ async function handle(text){
   say(reply.slice(spokenUpTo));
   turns.push({role:"assistant",content:reply});
   afterReply(text, reply);
-  setState("talk","Speaking… tap the mic to interrupt");
+  replyNow=reply; if(!muted) setState("talk","Speaking… tap Stop or ask anything");
   await sayFinished();
+  if(my!==turnId) return;
   if(ctl.signal.aborted) return;
   if(live) listen(); else idle();
 }
 
 /* No AI connected: answer from the clinic's instant answers (same as the Ask tab), with recorded voice */
 async function instant(text){
-  const api=clinic(); bubble("me",text);
+  const my=++turnId; const api=clinic(); bubble("me",text);
   if(!api){ sys("Priya isn't connected yet. Please call or WhatsApp +91 93812 19187.",true); live=false; idle(); return; }
-  setState("think","Typing…"); const dots=typing(); await new Promise(r=>setTimeout(r,450)); dots.remove();
+  setState("think","Typing…"); const dots=typing(); await new Promise(r=>setTimeout(r,450)); dots.remove(); if(my!==turnId) return;
   const wasSpoken=spokenNow; spokenNow=false;
   const typedLatin=!wasSpoken && !/[\u0C00-\u0C7F\u0900-\u097F]/.test(text);
   const lg=/[\u0C00-\u0C7F]/.test(text)?"te":/[\u0900-\u097F]/.test(text)?"hi":typedLatin?"en":lang.slice(0,2), a=api.answer(text,lg);
   bubble("ai",a.text); turns.push({role:"user",content:text},{role:"assistant",content:a.text});
   afterReply(text,a.text,a.sugg);
-  setState("talk","Speaking… tap the mic to interrupt");
+  if(muted){ idle(); if(live) listen(); return; }
+  replyNow=a.text; setState("talk","Speaking… tap Stop or ask anything");
   const voiced=api.play(a.ans,lg);
   if(voiced) await api.done(); else { say(a.text); await sayFinished(); }
+  if(my!==turnId) return;
   if(live) listen(); else idle();
 }
 
@@ -362,7 +392,9 @@ orb.onclick=()=>{
   live=true; silent=0; listen();
 };
 $("f").onsubmit=e=>{ e.preventDefault(); const v=$("q").value.trim(); if(!v) return; $("q").value=""; interrupt(); live=false; handle(v); };
-$("q").addEventListener("input",()=>{ if(orb.classList.contains("talk")) stopVoice(); });
+$("q").addEventListener("input",()=>{ if(orb.classList.contains("talk")||orb.classList.contains("think")){ interrupt(); live=false; idle(); } });
+$("stopBtn").onclick=()=>{ interrupt(); live=false; idle(); };
+$("muteBtn").setAttribute("aria-pressed",muted); $("muteBtn").onclick=()=>{ muted=!muted; try{ localStorage.setItem("priya-muted",muted?"1":"0"); }catch(_){} $("muteBtn").setAttribute("aria-pressed",muted); if(muted && orb.classList.contains("talk")){ interrupt(); idle(); } };
 $("newChat").onclick=()=>{ $("menu").hidden=true; interrupt(); live=false; turns=[]; log.innerHTML='<div class="day">Today</div>'; idle(); greet(); };
 $("menuBtn").onclick=e=>{ e.stopPropagation(); $("menu").hidden=!$("menu").hidden; };
 document.addEventListener("click",e=>{ if(!$("menu").hidden && !$("menu").contains(e.target)) $("menu").hidden=true; });

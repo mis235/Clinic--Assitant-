@@ -80,6 +80,11 @@ dialog#bookDlg::backdrop{background:rgba(42,28,46,.45);backdrop-filter:blur(2px)
 .bk-done{width:56px;height:56px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:28px;font-weight:700;align-self:center}
 .bk-sum{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
 .bk-sum dt{color:var(--muted)}.bk-sum dd{margin:0;font-weight:600}
+.bk-seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk);border-radius:12px;padding:4px;gap:4px}
+.bk-seg button{border:0;background:transparent;border-radius:9px;padding:10px 8px;font:inherit;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer}
+.bk-seg button[aria-checked="true"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 4px rgba(58,38,64,.12)}
+.bk-box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.bk-h3{margin:0;text-align:center;font-family:var(--display);font-weight:400;font-size:22px}
 .bk-note{margin:0;text-align:center;font-size:12.5px;color:var(--muted)}
 @media (max-width:520px){dialog#bookDlg{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92dvh}#bkForm{padding:18px 16px calc(16px + env(safe-area-inset-bottom))}.bk-two{grid-template-columns:1fr}}
 nav.tabs .booknav{background:var(--ink);color:#fff;margin-left:4px}
@@ -91,9 +96,12 @@ nav.tabs .short{display:none}
 nav.tabs button{white-space:nowrap}
 .seg.mode button{display:inline-flex;align-items:center;gap:6px}
 @media (max-width:560px){nav.tabs .long{display:none}nav.tabs .short{display:inline}nav.tabs .ic{display:none}nav.tabs .booknav .ic{display:inline}}
+.chat.legacy,.vbar{display:none!important}
+.assist{position:sticky;top:12px}
+.assist iframe{display:block;width:100%;height:min(84vh,760px);min-height:560px;border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
+@media (max-width:860px){.assist{order:-1;position:static}.assist iframe{height:78vh;height:78dvh;min-height:520px}}
 #skinFrame{display:block;width:100%;height:640px;border:0;background:transparent;overflow:hidden}
 #view-skin{margin:6px -16px 0}
-#priyaFrame{display:block;width:100%;height:calc(100dvh - 130px);min-height:560px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
 body.ai-on .vbar,body.ai-on .fab{display:none!important}
 @media (max-width:520px){nav.tabs button{padding:7px 9px;letter-spacing:.02em}}
 @media (max-width:400px){nav.tabs button{padding:6px 7px;font-size:11.5px}}
@@ -230,6 +238,7 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="spark" viewBox="0 0 20 20"><path fill="currentColor" d="M10 0c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z"/></symbol></svg>
+<script src="config.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -243,10 +252,9 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
       </div>
     </div>
     <nav class="tabs" role="tablist">
-      <button role="tab" id="tab-ask" aria-selected="true">Ask</button>
+      <button role="tab" id="tab-ask" aria-selected="true"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="long">AI Assistant</span><span class="short">Assistant</span></button>
       <button role="tab" id="tab-lib" aria-selected="false">Treatments</button>
-      <button role="tab" id="tab-ai" aria-selected="false"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="long">AI Assistant</span><span class="short">Priya</span></button>
-      <button role="tab" id="tab-skin" aria-selected="false"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="11" r="4"/><path d="M9.5 17c1.5 1 3.5 1 5 0"/></svg><span class="long">Skin Analysis</span><span class="short">Skin</span></button>
+      <button role="tab" id="tab-skin" aria-selected="false"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="11" r="4"/><path d="M9.5 17c1.5 1 3.5 1 5 0"/></svg><span class="long">Skin &amp; Hair Analysis</span><span class="short">Analysis</span></button>
       <button type="button" id="bookNav" class="booknav"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span class="long">Book Appointment</span><span class="short">Book</span></button>
       <button role="tab" id="tab-off" aria-selected="false" hidden>Offers</button>
     </nav>
@@ -278,7 +286,8 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
         <article class="card" id="proc"></article>
       </div>
 
-      <div class="chat" aria-label="Clinic assistant">
+      <div class="assist"><iframe id="priyaFrame" src="priya.html?embed=1" title="Priya, the clinic's AI patient assistant" allow="microphone; autoplay"></iframe></div>
+      <div class="chat legacy" aria-hidden="true">
         <div class="chat-head">
           <div class="orb" id="orb" aria-hidden="true"></div>
           <div><b>Patient Assistant</b><small id="status">Treatments, care and appointments</small></div>
@@ -299,7 +308,6 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
   </section>
 
   <section id="view-lib" class="lib" hidden></section>
-  <section id="view-ai" hidden><iframe id="priyaFrame" title="Talk to Priya, the clinic's AI assistant" allow="microphone; autoplay"></iframe></section>
   <section id="view-skin" hidden><iframe id="skinFrame" title="AI skin analysis" allow="camera" scrolling="no"></iframe></section>
   <section id="view-off" hidden><div class="cards" id="offers" style="margin-top:20px"></div></section>
 
@@ -320,7 +328,7 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
     <span><b>Dr. Nishita's Clinic for Skin, Hair &amp; Aesthetics</b></span>
     <span>Road No. 7, 1st Floor, Sowbhagya Abode, beside Iran Embassy, Banjara Hills, Hyderabad 500034</span>
     <span>Call / WhatsApp <b>+91 93812 19187</b></span>
-    <span>Version 22 · 19 Dec 2026</span>
+    <span>Version 23 · 19 Dec 2026</span>
     <button type="button" id="staffBtn">Staff tools</button>
   </footer>
   <button class="fab" id="fab" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ask a question</button>
@@ -334,23 +342,39 @@ footer.foot button{border:0;background:none;color:var(--accent);font-weight:700;
       <button type="button" class="bk-x" id="bkX" aria-label="Close">×</button>
     </div>
     <div id="bkStep1">
-      <p class="bk-sub">Please share your details. Our patient coordinator will contact you by phone or WhatsApp to confirm your appointment.</p>
-      <label class="bk-f"><span>Full name</span><input id="bkName" autocomplete="name" placeholder="e.g. Priya Sharma"></label>
-      <label class="bk-f"><span>Mobile number</span><div class="bk-ph"><b>+91</b><input id="bkPhone" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98480 12345"></div></label>
-      <label class="bk-f"><span>Treatment or concern</span><input id="bkTreat" list="bkList" placeholder="e.g. HydraFacial, hair fall, consultation"><datalist id="bkList"></datalist></label>
+      <p class="bk-sub">Our patient coordinator will contact you by phone or WhatsApp to confirm the date and time.</p>
+      <div class="bk-f"><span>Type of visit</span>
+        <div class="bk-seg" id="bkType" role="radiogroup"><button type="button" role="radio" aria-checked="true" data-v="New consultation">New consultation</button><button type="button" role="radio" aria-checked="false" data-v="Follow-up visit">Follow-up visit</button></div></div>
+      <div class="bk-f"><span>Who is the appointment for?</span>
+        <div class="bk-seg" id="bkFor" role="radiogroup"><button type="button" role="radio" aria-checked="true" data-v="Myself">Myself</button><button type="button" role="radio" aria-checked="false" data-v="Someone else">Someone else</button></div></div>
+      <div class="bk-box" id="bkOther" hidden>
+        <div class="bk-two">
+          <label class="bk-f"><span>Patient's name</span><input id="bkPName" autocomplete="off" placeholder="e.g. Lakshmi Rao"></label>
+          <label class="bk-f"><span>Patient's age</span><input id="bkPAge" inputmode="numeric" maxlength="3" placeholder="e.g. 54"></label>
+        </div>
+        <label class="bk-f"><span>Your relationship to the patient</span><select id="bkRel"><option value="">Select</option><option>Parent</option><option>Spouse</option><option>Child</option><option>Sibling</option><option>Relative</option><option>Friend</option><option>Other</option></select></label>
+      </div>
+      <div class="bk-two">
+        <label class="bk-f"><span id="bkNameLbl">Your full name</span><input id="bkName" autocomplete="name" placeholder="e.g. Priya Sharma"></label>
+        <label class="bk-f"><span>Mobile number</span><div class="bk-ph"><b>+91</b><input id="bkPhone" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98480 12345"></div></label>
+      </div>
+      <label class="bk-f"><span id="bkTreatLbl">Treatment or concern</span><input id="bkTreat" list="bkList" placeholder="e.g. HydraFacial, hair fall, acne"><datalist id="bkList"></datalist></label>
+      <label class="bk-f" id="bkPrevRow" hidden><span>When was the last visit? (approximate)</span><input id="bkPrev" placeholder="e.g. 2 weeks ago, 10 December"></label>
       <div class="bk-two">
         <label class="bk-f"><span>Preferred date</span><input id="bkDate" type="date"></label>
         <label class="bk-f"><span>Preferred time</span><select id="bkTime"><option value="">Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
       </div>
+      <label class="bk-f"><span>Anything we should know? (optional)</span><input id="bkNotes" placeholder="e.g. prefer a Saturday, first visit to a dermatologist"></label>
       <label class="bk-ok"><input id="bkOk" type="checkbox"><span>I agree that the clinic can call or WhatsApp me about this request.</span></label>
       <div class="bk-err" id="bkErr" role="alert"></div>
-      <div class="bk-actions"><button type="button" class="bk-btn ghost" id="bkCancel">Cancel</button><button type="submit" class="bk-btn" id="bkNext">Continue</button></div>
+      <div class="bk-actions"><button type="button" class="bk-btn ghost" id="bkCancel">Cancel</button><button type="submit" class="bk-btn" id="bkNext">Send request</button></div>
     </div>
     <div id="bkStep2" hidden>
       <div class="bk-done"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-      <p class="bk-sub" style="text-align:center">Your appointment request is ready. Send it to us on WhatsApp and our patient coordinator will confirm your slot.</p>
+      <h3 class="bk-h3" id="bkDoneTitle">Request received</h3>
+      <p class="bk-sub" style="text-align:center" id="bkDoneText"></p>
       <dl class="bk-sum" id="bkSum"></dl>
-      <div class="bk-actions col"><a class="bk-btn wa" id="bkWa" target="_blank" rel="noopener">Send request via WhatsApp</a><a class="bk-btn ghost" href="tel:+919381219187">Or call +91 93812 19187</a><button type="button" class="bk-link" id="bkEdit">Edit details</button></div>
+      <div class="bk-actions col"><a class="bk-btn wa" id="bkWa" target="_blank" rel="noopener">Send request via WhatsApp</a><a class="bk-btn ghost" href="tel:+919381219187">Call +91 93812 19187</a><button type="button" class="bk-link" id="bkEdit">Edit details</button></div>
       <p class="bk-note">Your appointment is confirmed only after our team contacts you.</p>
     </div>
   </form>
@@ -1980,7 +2004,7 @@ function renderProc(p){
     ${offersFor(p).map(o=>`<div class="price"><b>Offer${o.valid?" · "+esc(o.valid):""}</b>${esc(o.en)}</div>`).join("")}
     <details class="more"><summary>Full details</summary>${["who","how","before","after","results","risks"].map(k=>`<h4>${L[k]}</h4><p>${esc(p[k])}</p>`).join("")}</details>`;
   wireDeck(p);
-  document.getElementById("askBtn").onclick=()=>{ const m=document.getElementById("msg"); m.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>m.focus(),300); };
+  document.getElementById("askBtn").onclick=()=>{ const pf=document.getElementById("priyaFrame"); pf.scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(()=>{ try{ const i=pf.contentWindow.document.getElementById("q"); i.placeholder="Ask about "+p.n+"…"; i.focus(); }catch(_){ } },400); };
   const b=document.getElementById("listenBtn");
   b.onclick=()=>{ if(b.classList.contains("stop")) return stopSpeak(); if(!soundOn) setMode(true); speak(overview(p), b); };
 }
@@ -2406,24 +2430,25 @@ document.getElementById("vrows").addEventListener("change",e=>{ const s=e.target
 document.getElementById("vrows").addEventListener("click",e=>{ const b=e.target.closest("[data-test]"); if(b){ if(!soundOn) setMode(true); const keep=vlang; vlang=b.dataset.test; speak({tc:["g-test"],en:TEST.en,hi:TEST.hi,te:TEST.te}); vlang=keep; } });
 
 /* ===== tabs, deep links, start ===== */
-const views={ask:"view-ask",lib:"view-lib",ai:"view-ai",skin:"view-skin",off:"view-off",qr:"view-qr"};
+const views={ask:"view-ask",lib:"view-lib",skin:"view-skin",off:"view-off",qr:"view-qr"};
 function showTab(k){
   const pf=document.getElementById("priyaFrame");
-  if(k==="ai"){ if(!pf.getAttribute("src")) pf.src="priya.html?embed=1"; try{ stopSpeak(); stopTalk(); }catch(_){ } }
+  if(k==="ask"){ if(!pf.getAttribute("src")) pf.src="priya.html?embed=1"; }
   else { try{ pf.contentWindow && pf.contentWindow.priyaStop && pf.contentWindow.priyaStop(); }catch(_){ } }
   if(k!=="skin"){ try{ const sw=document.getElementById("skinFrame").contentWindow; sw && sw.stopCam && sw.stopCam(); }catch(_){ } }
   if(k==="skin"){ const sf=document.getElementById("skinFrame"); if(!sf.getAttribute("src")) sf.src="skin.html?embed=1"+(/[?&]demo=1/.test(location.search)?"&demo=1":""); }
-  document.body.classList.toggle("ai-on",k==="ai"||k==="skin"); for(const [key,id] of Object.entries(views)){ document.getElementById(id).hidden=key!==k; const t=document.getElementById("tab-"+key); if(t) t.setAttribute("aria-selected",key===k); } }
-for(const k of ["ask","lib","ai","skin","off"]) document.getElementById("tab-"+k).onclick=()=>showTab(k);
+  document.body.classList.toggle("ai-on",k==="skin"); for(const [key,id] of Object.entries(views)){ document.getElementById(id).hidden=key!==k; const t=document.getElementById("tab-"+key); if(t) t.setAttribute("aria-selected",key===k); } }
+for(const k of ["ask","lib","skin","off"]) document.getElementById("tab-"+k).onclick=()=>showTab(k);
 const fab=document.getElementById("fab");
-fab.onclick=()=>{ showTab("ask"); const m=document.getElementById("msg"); m.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>m.focus(),350); };
-try{ new IntersectionObserver(es=>{ fab.hidden=es.some(e=>e.isIntersecting); }).observe(document.getElementById("askF")); }catch(_){}
+fab.onclick=()=>{ showTab("ask"); const pf=document.getElementById("priyaFrame"); pf.scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(()=>{ try{ pf.contentWindow.document.getElementById("q").focus(); }catch(_){ } },450); };
+try{ new IntersectionObserver(es=>{ fab.hidden=es.some(e=>e.isIntersecting); }).observe(document.getElementById("priyaFrame")); }catch(_){}
 document.getElementById("staffBtn").onclick=()=>{ showTab("qr"); window.scrollTo({top:0,behavior:"smooth"}); };
 /* Priya (in the 🎤 tab) uses these to answer without an AI, show slides and open the booking form */
 let speakWait=null;
 window.clinicAPI={
   best(text){ const tn=norm(text||""); if(!tn) return null; let best=null,bs=0; for(const p of P){ const s=procScore(p,tn); if(s>bs){bs=s;best=p;} } return bs>=12 ? {id:best.id,n:best.n} : null; },
-  open(id){ openProc(id,true); window.scrollTo({top:0,behavior:"smooth"}); },
+  open(id){ showTab("ask"); openProc(id,true); const c=document.getElementById("proc"); window.scrollTo({top:c.getBoundingClientRect().top+scrollY-12,behavior:"smooth"}); },
+  lang(lg){ try{ setVoiceLang(lg); }catch(_){ } },
   answer(text,lg){ let ans; try{ ans=localAnswer(text); }catch(_){ ans=A(l=>G[l].noproc,{tc:["g-noproc"]}); }
     const tc=ans.tc||[]; const t = lg==="hi" ? (ans.hi||ans.en) : lg==="te" ? ((tc.length && tc.every(id=>TE_TXT[id])) ? tc.map(id=>TE_TXT[id]).join(" ") : (ans.te||ans.en)) : ans.en;
     return {text:t, ans, sugg:(ans.sugg||[]).map(s=>({id:s.id,n:s.n,x:!!s.x}))}; },
@@ -2435,37 +2460,62 @@ window.clinicAPI={
 };
 const bk=id=>document.getElementById(id), bookDlg=bk("bookDlg");
 bk("bkList").innerHTML=P.map(p=>`<option value="${esc(p.n)}">`).join("");
-function openBooking(treat){
+function seg(id){ const g=bk(id); return g.querySelector('[aria-checked="true"]').dataset.v; }
+function segWire(id,fn){ bk(id).onclick=e=>{ const b=e.target.closest("button"); if(!b) return; bk(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x===b?"true":"false")); fn(b.dataset.v); }; }
+segWire("bkType",v=>{ const f=v==="Follow-up visit"; bk("bkPrevRow").hidden=!f; bk("bkTreatLbl").textContent=f?"Treatment being followed up":"Treatment or concern"; });
+segWire("bkFor",v=>{ const o=v==="Someone else"; bk("bkOther").hidden=!o; bk("bkNameLbl").textContent=o?"Your full name (contact person)":"Your full name"; });
+function openBooking(treat, opts){
   if(typeof treat!=="string") treat=current?current.n:"";
   bk("bkStep1").hidden=false; bk("bkStep2").hidden=true; bk("bkErr").textContent="";
   if(treat) bk("bkTreat").value=treat;
+  if(opts && opts.followup) bk("bkType").querySelectorAll("button")[1].click();
   const t=new Date(); bk("bkDate").min=t.toISOString().slice(0,10);
   try{ bookDlg.showModal(); }catch(_){ bookDlg.setAttribute("open",""); }
-  setTimeout(()=>bk(bk("bkName").value?"bkPhone":"bkName").focus(),50);
 }
 function closeBooking(){ try{ bookDlg.close(); }catch(_){ bookDlg.removeAttribute("open"); } }
 bk("bkX").onclick=closeBooking; bk("bkCancel").onclick=closeBooking;
 bookDlg.addEventListener("click",e=>{ if(e.target===bookDlg) closeBooking(); });
 bk("bkEdit").onclick=()=>{ bk("bkStep2").hidden=true; bk("bkStep1").hidden=false; };
+const SHEET_URL=(window.CLINIC_CONFIG||{}).sheet||"";
 bk("bkForm").onsubmit=e=>{
   e.preventDefault();
-  const name=bk("bkName").value.trim(), digits=bk("bkPhone").value.replace(/\D/g,"").slice(-10), err=bk("bkErr");
+  const err=bk("bkErr"), forOther=seg("bkFor")==="Someone else", visit=seg("bkType");
+  const name=bk("bkName").value.trim(), digits=bk("bkPhone").value.replace(/\D/g,"").slice(-10);
+  const pname=forOther ? bk("bkPName").value.trim() : name;
+  if(forOther && pname.length<2){ err.textContent="Please enter the patient's name."; bk("bkPName").focus(); return; }
+  if(forOther && !bk("bkRel").value){ err.textContent="Please choose your relationship to the patient."; bk("bkRel").focus(); return; }
   if(name.length<2){ err.textContent="Please enter your name."; bk("bkName").focus(); return; }
   if(!/^[6-9]\d{9}$/.test(digits)){ err.textContent="Please enter a 10-digit mobile number."; bk("bkPhone").focus(); return; }
   if(!bk("bkOk").checked){ err.textContent="Please tick the box so the clinic can contact you."; return; }
   err.textContent="";
   const treat=bk("bkTreat").value.trim()||"Consultation";
   const d=bk("bkDate").value, when=(d? new Date(d+"T00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}) : "Any day")+", "+(bk("bkTime").value||"any time");
-  bk("bkSum").innerHTML=`<dt>Name</dt><dd>${esc(name)}</dd><dt>Mobile</dt><dd>+91 ${digits.slice(0,5)} ${digits.slice(5)}</dd><dt>Treatment</dt><dd>${esc(treat)}</dd><dt>Preferred</dt><dd>${esc(when)}</dd>`;
-  const msg=`Hello Dr. Nishita's Clinic, I'd like to request an appointment.\nName: ${name}\nMobile: +91 ${digits}\nTreatment: ${treat}\nPreferred: ${when}`;
+  const ref="AP-"+Math.random().toString(36).slice(2,7).toUpperCase();
+  const rows=[["Reference",ref],["Visit",visit],["Patient",pname+(forOther&&bk("bkPAge").value?`, ${bk("bkPAge").value} yrs`:"")]];
+  if(forOther) rows.push(["Booked by",`${name} (${bk("bkRel").value})`]);
+  rows.push(["Mobile",`+91 ${digits.slice(0,5)} ${digits.slice(5)}`],[visit==="Follow-up visit"?"Follow-up for":"Concern",treat]);
+  if(visit==="Follow-up visit"&&bk("bkPrev").value.trim()) rows.push(["Last visit",bk("bkPrev").value.trim()]);
+  rows.push(["Preferred",when]);
+  bk("bkSum").innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+  const msg=`Hello Dr. Nishita's Clinic, I'd like to request an appointment.\n`+rows.map(([k,v])=>`${k}: ${v}`).join("\n")+(bk("bkNotes").value.trim()?`\nNote: ${bk("bkNotes").value.trim()}`:"");
   bk("bkWa").href="https://wa.me/919381219187?text="+encodeURIComponent(msg);
+  if(SHEET_URL){
+    fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"appointment",ref,visit_type:visit,patient_name:pname,patient_age:forOther?bk("bkPAge").value.trim():"",booked_for:forOther?bk("bkRel").value:"Myself",booked_by:forOther?name:"",phone:digits,treatment:treat,previous_visit:visit==="Follow-up visit"?bk("bkPrev").value.trim():"",date:d,time:bk("bkTime").value,notes:bk("bkNotes").value.trim(),source:"Website"})}).catch(()=>{});
+    bk("bkDoneTitle").textContent="Request received";
+    bk("bkDoneText").textContent="Thank you. Our patient coordinator will call or WhatsApp you shortly to confirm your appointment. Please keep your reference number.";
+    bk("bkWa").textContent="Also message us on WhatsApp"; bk("bkWa").classList.add("ghost"); bk("bkWa").classList.remove("wa");
+  } else {
+    bk("bkDoneTitle").textContent="One last step";
+    bk("bkDoneText").textContent="Please send this request to us on WhatsApp. Our patient coordinator will then confirm your appointment.";
+    bk("bkWa").textContent="Send request via WhatsApp"; bk("bkWa").classList.add("wa"); bk("bkWa").classList.remove("ghost");
+  }
   bk("bkStep1").hidden=true; bk("bkStep2").hidden=false;
 };
 document.getElementById("bookNav").onclick=()=>openBooking("");
 function fromHash(){
   const [id,lg]=(location.hash||"").slice(1).split(".");
   if(lg && G[lg]) setVoiceLang(lg);
-  if(BYID[id]) openProc(id,true); else if(id==="qr"||id==="staff") showTab("qr"); else if(id==="priya"||id==="ai") showTab("ai"); else if(id==="book") openBooking(); else if(id==="skin") showTab("skin"); else if(id==="offers"&&OFFERS.length) showTab("off");
+  if(BYID[id]) openProc(id,true); else if(id==="qr"||id==="staff") showTab("qr"); else if(id==="priya"||id==="ai") showTab("ask"); else if(id==="book") openBooking(); else if(id==="skin") showTab("skin"); else if(id==="offers"&&OFFERS.length) showTab("off");
 }
 document.getElementById("logo").src=LOGO;
 let startV="en"; try{ startV=localStorage.getItem("vlang")||""; }catch(_){}

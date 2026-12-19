@@ -1,4 +1,4 @@
 {
-  "_how_to_fill": "One entry per pharmacy product. id: short unique code. skin_types: any of oily, dry, combination, normal, sensitive. concerns: any of acne, pigmentation, tanning, dark_circles, open_pores, redness, fine_lines, dullness, uneven_texture, acne_scars, dehydration. pregnancy_safe: true or false (ask Dr. Nishita). Keep this list approved by Dr. Nishita.",
+  "_how_to_fill": "One entry per pharmacy product. id: short unique code. area: skin, hair or both. skin_types: for skin any of oily, dry, combination, normal, sensitive; for hair any of oily, dry, flaky, healthy. concerns: skin: acne, pigmentation, tanning, dark_circles, open_pores, redness, fine_lines, dullness, uneven_texture, acne_scars, dehydration; hair: hair_fall, diffuse_thinning, receding_hairline, crown_thinning, dandruff, oily_scalp, dry_scalp, breakage, premature_greying. pregnancy_safe: true or false (ask Dr. Nishita). Keep this list approved by Dr. Nishita.",
   "products": []
 }
