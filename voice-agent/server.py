@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 
 SARVAM = "https://api.sarvam.ai"
-SARVAM_HEADERS = {"api-subscription-key": os.environ["SARVAM_API_KEY"]}
+SARVAM_HEADERS = {"api-subscription-key": os.environ.get("SARVAM_API_KEY", "")}   # needed only for voice (/talk)
 MODEL = os.environ.get("CLAUDE_MODEL", "claude-haiku-4-5-20251001")
 SPEAKER = os.environ.get("SARVAM_SPEAKER")          # a female voice from Sarvam's Voices list
 SITE = os.environ.get("SITE_ORIGIN", "https://mis235.github.io")
@@ -35,7 +35,7 @@ TAG = re.compile(r"\[(BOOK|SHOW:[a-z0-9-]+)\]")
 claude = anthropic.AsyncAnthropic()                  # reads ANTHROPIC_API_KEY
 http = httpx.AsyncClient(timeout=30, follow_redirects=True)   # Apps Script answers with a redirect
 app = FastAPI()
-app.add_middleware(CORSMiddleware, allow_origins=[SITE], allow_methods=["POST"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=[SITE], allow_methods=["GET", "POST"], allow_headers=["*"])
 
 # A sentence ends at . ! ? or । followed by a space, or at a new line.
 # Ends in the first 20 characters are skipped so "Dr. Nishita" is not cut in two.
@@ -91,6 +91,13 @@ def allowed(request: Request) -> bool:
         return False
     q.append(now)
     return True
+
+
+@app.get("/")
+async def health():
+    """Open the server address in a browser to check it is running."""
+    return {"status": "running", "clinic": "Dr. Nishita's Clinic", "claude_key": bool(os.environ.get("ANTHROPIC_API_KEY")),
+            "sarvam_key": bool(os.environ.get("SARVAM_API_KEY")), "sheet": bool(SHEET_URL)}
 
 
 def line(obj) -> str:
